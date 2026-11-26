@@ -1,0 +1,53 @@
+<% content_for :title, "Walls · Spraymap" %>
+
+<section class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+  <div class="max-w-2xl">
+    <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-lime-300">Wall library</p>
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Turn a spray wall into a hold map.</h1>
+    <p class="mt-4 max-w-xl text-base leading-7 text-stone-400">Upload a clean wall photo, review anything the parser is unsure about, and approve a precise digital version.</p>
+  </div>
+  <%= link_to "Parse a new wall", new_wall_path, class: "inline-flex min-h-12 items-center justify-center rounded-xl bg-lime-300 px-5 py-3 font-semibold text-[#0b0d0c] transition hover:bg-lime-200" %>
+</section>
+
+<% if @walls.any? %>
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <% @walls.each do |wall| %>
+      <%= link_to wall, class: "group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] transition hover:-translate-y-0.5 hover:border-white/20" do %>
+        <div class="aspect-[4/3] overflow-hidden bg-stone-900">
+          <% if wall.image.attached? %>
+            <%= image_tag wall.image, class: "size-full object-cover transition duration-500 group-hover:scale-[1.02]", alt: "#{wall.name} wall" %>
+          <% else %>
+            <div class="grid size-full place-items-center text-sm text-stone-600">No image</div>
+          <% end %>
+        </div>
+        <div class="p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold"><%= wall.name %></h2>
+              <p class="mt-1 text-sm text-stone-500"><%= pluralize(wall.holds.count, "hold") %> · <%= pluralize(wall.parse_revision_count, "pass") %></p>
+            </div>
+            <span class="rounded-full border px-2.5 py-1 text-xs font-medium <%= wall.approved? ? 'border-lime-300/30 bg-lime-300/10 text-lime-200' : 'border-amber-300/30 bg-amber-300/10 text-amber-100' %>"><%= wall.status.humanize %></span>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035] lg:grid-cols-[1.15fr_.85fr]">
+    <div class="p-6 sm:p-10">
+      <p class="text-sm font-semibold text-lime-300">Your first wall takes three steps</p>
+      <ol class="mt-8 space-y-6">
+        <% [["01", "Upload", "Use a straight-on, evenly lit photo with the whole wall visible."], ["02", "Resolve", "Answer only the questions that require knowledge of the physical wall."], ["03", "Approve", "Confirm the final map when every physical hold looks right."]].each do |number, title, copy| %>
+          <li class="flex gap-4"><span class="font-mono text-sm text-stone-600"><%= number %></span><div><h2 class="font-semibold"><%= title %></h2><p class="mt-1 text-sm leading-6 text-stone-400"><%= copy %></p></div></li>
+        <% end %>
+      </ol>
+    </div>
+    <div class="grid min-h-72 place-items-center border-t border-white/10 bg-[radial-gradient(circle_at_center,rgba(190,242,100,.15),transparent_55%)] p-8 lg:border-l lg:border-t-0">
+      <div class="relative aspect-square w-full max-w-64 rounded-2xl border border-dashed border-lime-300/30 bg-black/20">
+        <% [[18,20],[62,12],[42,40],[72,51],[17,68],[52,78]].each do |left, top| %>
+          <span class="absolute size-8 -translate-x-1/2 -translate-y-1/2 rotate-12 rounded-[45%_55%_48%_52%] border-2 border-lime-300/50 bg-lime-300/10" style="left:<%= left %>%;top:<%= top %>%"></span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

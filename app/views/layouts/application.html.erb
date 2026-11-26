@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Spraymap" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Spraymap">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-[#0b0d0c] text-stone-100 antialiased">
+    <header class="border-b border-white/10 bg-[#0b0d0c]/95 backdrop-blur">
+      <div class="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <%= link_to root_path, class: "group flex items-center gap-3" do %>
+          <span class="grid size-9 place-items-center rounded-lg bg-lime-300 font-black text-[#0b0d0c] transition-transform group-hover:-rotate-3">S</span>
+          <span><span class="block text-sm font-semibold tracking-wide">Spraymap</span><span class="block text-xs text-stone-500">Wall intelligence</span></span>
+        <% end %>
+        <div class="flex items-center gap-3">
+          <span class="hidden text-sm text-stone-500 sm:inline">Admin workspace</span>
+          <%= link_to "Add wall", new_wall_path, class: "rounded-lg bg-white px-4 py-2 text-sm font-semibold text-stone-950 transition hover:bg-lime-300" %>
+        </div>
+      </div>
+    </header>
+
+    <% if notice.present? || alert.present? %>
+      <div class="mx-auto max-w-[1500px] px-4 pt-4 sm:px-6 lg:px-8">
+        <div class="rounded-xl border px-4 py-3 text-sm <%= alert.present? ? 'border-red-400/30 bg-red-400/10 text-red-100' : 'border-lime-300/30 bg-lime-300/10 text-lime-100' %>"><%= alert || notice %></div>
+      </div>
+    <% end %>
+
+    <main class="mx-auto w-full max-w-[1500px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <%= yield %>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: Main cave
+  status: 2
+  parse_revision_count: 1
+  approved_at:
+  last_error:
+
+two:
+  name: Training board
+  status: 3
+  parse_revision_count: 1
+  approved_at: 2026-11-25 17:25:55
+  last_error:
