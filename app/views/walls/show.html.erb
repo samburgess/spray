@@ -14,6 +14,13 @@
   <% end %>
 </div>
 
+<% if @wall.provider_label == "mock" %>
+  <div class="mb-6 rounded-xl border border-sky-300/20 bg-sky-300/[0.07] px-4 py-3 text-sm leading-6 text-sky-100">
+    <strong class="font-semibold">Illustrative demo result.</strong>
+    The local mock provider does not inspect this photo. Configure OpenAI or Gemini to evaluate hold-detection accuracy; this view only verifies the upload, overlay, review, and approval workflow.
+  </div>
+<% end %>
+
 <% if @wall.processing? || @wall.draft? %>
   <section class="grid min-h-[32rem] place-items-center rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-center" data-controller="poll" data-poll-interval-value="2200">
     <div class="max-w-md">

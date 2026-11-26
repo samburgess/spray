@@ -12,7 +12,7 @@ module Intelligence
       end
 
       def configured_name
-        ENV.fetch("INTELLIGENCE_PROVIDER", Rails.env.production? ? "" : "mock").downcase
+        Configuration.provider_name
       end
 
       def result_schema

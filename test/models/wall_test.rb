@@ -17,4 +17,15 @@ class WallTest < ActiveSupport::TestCase
 
     assert wall.valid?
   end
+
+  test "accepts the real JPEG spray wall fixture" do
+    wall = Wall.new(name: "Real spray wall")
+    wall.image.attach(
+      io: File.open(Rails.root.join("test/fixtures/files/real-spray-wall.jpeg")),
+      filename: "real-spray-wall.jpeg",
+      content_type: "image/jpeg"
+    )
+
+    assert wall.valid?
+  end
 end

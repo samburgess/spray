@@ -14,7 +14,7 @@ class Wall < ApplicationRecord
 
   def provider_label
     analysis_runs.completed.order(completed_at: :desc).first&.provider ||
-      ENV.fetch("INTELLIGENCE_PROVIDER", Rails.env.production? ? "not configured" : "mock")
+      Intelligence::Configuration.provider_name
   end
 
   private

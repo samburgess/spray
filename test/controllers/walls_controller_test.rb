@@ -28,6 +28,7 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "textarea[name='analysis_run[instruction]']"
     assert_select "polygon", minimum: 1
+    assert_select "strong", text: "Illustrative demo result."
   end
 
   test "approves a reviewed wall" do

@@ -4,7 +4,7 @@ require "cgi"
 module Intelligence
   class GeminiProvider
     def provider_name = "gemini"
-    def model_name = ENV.fetch("INTELLIGENCE_MODEL", "gemini-2.5-flash")
+    def model_name = Configuration.model_name(provider: provider_name)
 
     def parse_wall(image_bytes:, content_type:, prompt:)
       key = ENV["GEMINI_API_KEY"].presence || raise(ArgumentError, "GEMINI_API_KEY is not configured.")

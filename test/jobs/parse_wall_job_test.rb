@@ -4,9 +4,9 @@ class ParseWallJobTest < ActiveJob::TestCase
   setup do
     @wall = walls(:one)
     @wall.image.attach(
-      io: File.open(Rails.root.join("test/fixtures/files/demo-wall.png")),
-      filename: "demo-wall.png",
-      content_type: "image/png"
+      io: File.open(Rails.root.join("test/fixtures/files/real-spray-wall.jpeg")),
+      filename: "real-spray-wall.jpeg",
+      content_type: "image/jpeg"
     )
   end
 

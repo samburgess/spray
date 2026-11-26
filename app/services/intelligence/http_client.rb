@@ -4,6 +4,13 @@ module Intelligence
   class HttpClient
     TIMEOUT = 180
 
+    def self.get_json(url, headers:)
+      uri = URI(url)
+      request = Net::HTTP::Get.new(uri)
+      headers.each { |key, value| request[key] = value }
+      perform(uri, request)
+    end
+
     def self.post_json(url, headers:, body:)
       uri = URI(url)
       request = Net::HTTP::Post.new(uri)
@@ -11,6 +18,10 @@ module Intelligence
       request["Content-Type"] = "application/json"
       request.body = JSON.generate(body)
 
+      perform(uri, request)
+    end
+
+    def self.perform(uri, request)
       response = Net::HTTP.start(
         uri.hostname,
         uri.port,
@@ -28,5 +39,7 @@ module Intelligence
     rescue JSON::ParserError
       raise InvalidResponse, "The provider returned an unreadable response."
     end
+
+    private_class_method :perform
   end
 end

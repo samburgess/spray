@@ -1,18 +1,31 @@
 require "base64"
+require "cgi"
 
 module Intelligence
   class OpenaiProvider
     def provider_name = "openai"
-    def model_name = ENV.fetch("INTELLIGENCE_MODEL", "gpt-5.4")
+    def model_name = Configuration.model_name(provider: provider_name)
+
+    def check_model!
+      HttpClient.get_json(
+        "https://api.openai.com/v1/models/#{CGI.escape(model_name)}",
+        headers: authorization_headers
+      )
+      true
+    rescue InvalidResponse => error
+      raise InvalidResponse, "OpenAI model #{model_name.inspect} is unavailable: #{error.message} " \
+        "Update INTELLIGENCE_MODEL to a current vision model."
+    end
 
     def parse_wall(image_bytes:, content_type:, prompt:)
-      key = ENV["OPENAI_API_KEY"].presence || raise(ArgumentError, "OPENAI_API_KEY is not configured.")
+      api_key
       response = HttpClient.post_json(
         "https://api.openai.com/v1/responses",
-        headers: { "Authorization" => "Bearer #{key}" },
+        headers: authorization_headers,
         body: {
           model: model_name,
           store: false,
+          reasoning: { effort: Configuration.reasoning_effort },
           input: [ {
             role: "user",
             content: [
@@ -42,6 +55,16 @@ module Intelligence
       JSON.parse(text)
     rescue JSON::ParserError
       raise InvalidResponse, "OpenAI returned invalid hold-map JSON."
+    end
+
+    private
+
+    def api_key
+      ENV["OPENAI_API_KEY"].presence || raise(ArgumentError, "OPENAI_API_KEY is not configured.")
+    end
+
+    def authorization_headers
+      { "Authorization" => "Bearer #{api_key}" }
     end
   end
 end

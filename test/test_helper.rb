@@ -1,4 +1,5 @@
 ENV["RAILS_ENV"] ||= "test"
+ENV["INTELLIGENCE_PROVIDER"] ||= "mock"
 require_relative "../config/environment"
 require "rails/test_help"
 
