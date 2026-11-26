@@ -29,15 +29,20 @@ module Intelligence
 
         Rules:
         - Coordinates must be normalized from 0 to 1000 relative to the image: x increases left-to-right and y increases top-to-bottom.
-        - Trace each hold with a concise polygon of 4 to 16 points.
-        - A small jib physically mounted on a larger hold should normally be treated as part of that larger hold, producing one combined hold polygon.
+        - Include only holds whose complete outer silhouette is visible. Omit every hold that touches or crosses an image edge, even if most of it is visible.
+        - Trace the visible outer silhouette of each hold with 8 to 24 polygon points. Never return an axis-aligned bounding rectangle as the polygon.
+        - bounding_box must be [top, left, bottom, right] and tightly enclose the polygon.
+        - A small jib physically mounted on a larger hold should normally be treated as part of that larger hold. Return one hold whose polygon traces the combined unit's outer silhouette; do not trace the internal jib boundary as another hold.
         - Do not identify bolt heads, screw heads, wall seams, shadows, tape, logos, or chalk marks as holds.
         - Large wall volumes are surfaces, not holds by themselves. Holds mounted on a volume remain distinct holds.
-        - Mark uncertain=true whenever adjacent holds may be touching, a jib relationship is ambiguous, an edge is occluded, or an item may not be a hold.
+        - Mark uncertain=true whenever adjacent holds may be touching, a jib relationship is ambiguous, an interior edge is occluded, or an item may not be a hold. Edge-clipped holds are omitted, not marked uncertain.
         - For every uncertain item, write a short, concrete question for the wall administrator in uncertainty_reason.
         - For accepted items, return an empty uncertainty_reason. If color is unknown, return an empty color_hint.
-        - confidence is a number from 0 to 1.
+        - confidence is a number from 0 to 1 and reflects confidence in both the hold's existence and its polygon geometry.
+        - On the first pass, assign H### stable keys in reading order: top-to-bottom, then left-to-right when heights are similar.
         - Preserve stable_key values from the existing map whenever the same physical hold remains. New holds get the next unused H### key.
+
+        Before responding, verify that every included hold is fully in frame, every physical hold appears exactly once, every polygon has 8 to 24 points, all coordinates are within 0 to 1000, every bounding box encloses its polygon, and every uncertain hold has one specific administrator question.
 
         #{revision_context}
 

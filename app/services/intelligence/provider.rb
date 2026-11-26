@@ -31,7 +31,9 @@ module Intelligence
                   stable_key: { type: "string" },
                   polygon: {
                     type: "array",
-                    minItems: 3,
+                    description: "Eight to twenty-four normalized [x, y] points tracing the hold's outer silhouette, never a bounding rectangle.",
+                    minItems: 8,
+                    maxItems: 24,
                     items: {
                       type: "array",
                       minItems: 2,
@@ -41,6 +43,7 @@ module Intelligence
                   },
                   bounding_box: {
                     type: "array",
+                    description: "Tight [top, left, bottom, right] bounds around the polygon in normalized coordinates.",
                     minItems: 4,
                     maxItems: 4,
                     items: { type: "number", minimum: 0, maximum: 1000 }
