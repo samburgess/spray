@@ -27,8 +27,7 @@ holds.each_with_index do |hold, index|
   label = hold["stable_key"] || "hold at index #{index}"
   keys << hold["stable_key"]
   errors << "#{label}: stable_key is required" unless hold["stable_key"].is_a?(String) && !hold["stable_key"].empty?
-  expected_key = format("H%03d", index + 1)
-  errors << "#{label}: expected sequential key #{expected_key}" unless hold["stable_key"] == expected_key
+  errors << "#{label}: stable_key must look like H001" unless hold["stable_key"]&.match?(/\AH\d{3,}\z/)
 
   polygon = hold["polygon"]
   if !polygon.is_a?(Array) || polygon.length < 8
@@ -184,5 +183,21 @@ HTML
 
 output_path.dirname.mkpath
 output_path.write(html)
+
+snapshot_markup = holds.map do |hold|
+  points = hold.fetch("polygon").map { |x, y| "#{x},#{y}" }.join(" ")
+  color = hold["uncertain"] ? "#fbbf24" : "#bef264"
+  dash = hold["uncertain"] ? " stroke-dasharray=\"10 7\"" : ""
+  %(<polygon points="#{points}" fill="#{color}" fill-opacity="0.08" stroke="#{color}" stroke-width="3"#{dash}/>)
+end.join("\n")
+snapshot_path = output_path.sub_ext(".svg")
+snapshot_path.write(<<~SVG)
+  <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+    <image href="#{image_data}" width="1000" height="1000" preserveAspectRatio="none"/>
+    #{snapshot_markup}
+  </svg>
+SVG
+
 puts "Valid parse: #{holds.length} holds, #{uncertain_count} uncertain, #{(average_confidence * 100).round}% average confidence"
 puts "Review written to #{output_path}"
+puts "Snapshot written to #{snapshot_path}"

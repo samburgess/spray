@@ -37,8 +37,8 @@ Return exactly this structure:
 
 ```json
 {
-  "image_width": 330,
-  "image_height": 330,
+  "image_width": 210,
+  "image_height": 210,
   "coordinate_space": 1000,
   "holds": [
     {
