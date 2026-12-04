@@ -8,7 +8,7 @@ const ROLE_KEYS = {
 
 export default class extends Controller {
   static targets = [
-    "hold", "selection", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
+    "hold", "selection", "outlinesToggle", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
     "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
     "form", "nameInput", "gradeInput", "formError", "saveButton",
     "roleButton", "startCount", "finishCount", "feetCount"
@@ -33,6 +33,12 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("keydown", this.onKeydown)
+  }
+
+  toggleOutlines() {
+    const visible = this.element.classList.toggle("outlines-hidden") === false
+    this.outlinesToggleTarget.setAttribute("aria-pressed", String(visible))
+    this.outlinesToggleTarget.textContent = visible ? "Hide outlines" : "Show outlines"
   }
 
   emptyDraft() {
