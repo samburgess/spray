@@ -6,9 +6,15 @@
   <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
     <span aria-hidden="true">☰</span><span class="hidden sm:inline">Boulders</span>
   </button>
-  <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add boulder" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
-    <span aria-hidden="true" class="text-2xl leading-none">+</span>
-  </button>
+  <% if current_user %>
+    <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add boulder" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
+      <span aria-hidden="true" class="text-2xl leading-none">+</span>
+    </button>
+  <% else %>
+    <%= link_to login_path(return_to: wall_path(@wall.id)), class: "drawer-trigger drawer-trigger-right", "aria-label": "Sign in to add boulder", "aria-expanded": "false", data: { wall_map_target: "addToggle" } do %>
+      <span aria-hidden="true" class="text-2xl leading-none">+</span>
+    <% end %>
+  <% end %>
 
   <div class="wall-stage" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
     <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
@@ -90,10 +96,10 @@
             <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
           </select>
         </label>
-        <label class="drawer-field">
+        <div class="drawer-field">
           <span>Submitter</span>
-          <input type="text" maxlength="60" required placeholder="Your name" data-wall-map-target="submitterInput">
-        </label>
+          <p class="flex min-h-[42px] items-center rounded-lg border border-[#3b3b41] bg-[#242429] px-3 text-sm text-neutral-200"><%= current_user&.name || "Sign in required" %></p>
+        </div>
       </div>
 
       <div class="drawer-role-picker" role="group" aria-label="Hold role">

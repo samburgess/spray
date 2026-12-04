@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  get "login", to: "sessions#new", as: :login
+  get "auth/google_oauth2/callback", to: "sessions#create"
+  post "auth/google_oauth2/callback", to: "sessions#create"
+  get "auth/failure", to: "sessions#failure"
+  delete "logout", to: "sessions#destroy", as: :logout
+
   resources :walls, only: %i[index show] do
     get "map", on: :member, defaults: { format: :json }
     resources :boulders, only: %i[index create], defaults: { format: :json }

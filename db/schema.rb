@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_040000) do
   create_table "boulders", force: :cascade do |t|
     t.string "wall_id", null: false
     t.string "name", null: false
@@ -21,6 +21,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_030000) do
     t.json "feet_only_hold_ids", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["user_id"], name: "index_boulders_on_user_id"
     t.index ["wall_id", "created_at"], name: "index_boulders_on_wall_id_and_created_at"
   end
+
+  create_table "users", force: :cascade do |t|
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.string "name", null: false
+    t.string "email", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
+  end
+
+  add_foreign_key "boulders", "users"
 end

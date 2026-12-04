@@ -8,6 +8,8 @@ gem "turbo-rails"
 gem "stimulus-rails"
 gem "tailwindcss-rails"
 gem "sqlite3", ">= 2.1"
+gem "omniauth-google-oauth2"
+gem "omniauth-rails_csrf_protection"
 
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]

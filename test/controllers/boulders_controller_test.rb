@@ -1,11 +1,12 @@
 require "test_helper"
 
 class BouldersControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as_google }
   test "creates a shared boulder and lists it for its wall" do
     assert_difference -> { Boulder.count }, 1 do
       post wall_boulders_url("vw-spray"), params: {
         boulder: {
-          name: "  The Traverse  ", grade: "V4", submitter: "  Sam  ",
+          name: "  The Traverse  ", grade: "V4", submitter: "  Spoofed submitter  ",
           start_hold_ids: %w[H0001 H0002], finish_hold_ids: %w[H0003], feet_only_hold_ids: %w[H0004]
         }
       }, as: :json
@@ -14,7 +15,8 @@ class BouldersControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
     created = response.parsed_body
     assert_equal "The Traverse", created["name"]
-    assert_equal "Sam", created["submitter"]
+    assert_equal "Alex Climber", created["submitter"]
+    assert_equal User.find_by!(uid: "google-user-123").id, Boulder.find(created["id"]).user_id
     assert_equal %w[H0001 H0002], created["start_hold_ids"]
     assert_equal %w[H0003], created["finish_hold_ids"]
     assert_equal %w[H0004], created["feet_only_hold_ids"]
@@ -67,5 +69,17 @@ class BouldersControllerTest < ActionDispatch::IntegrationTest
     }, as: :json
 
     assert_response :not_found
+  end
+
+  test "guests can list boulders but cannot create them" do
+    delete logout_url
+    get wall_boulders_url("vw-spray"), as: :json
+    assert_response :success
+
+    post wall_boulders_url("vw-spray"), params: {
+      boulder: { name: "Guest", grade: "V1", start_hold_ids: %w[H0001] }
+    }, as: :json
+    assert_response :unauthorized
+    assert_equal 0, Boulder.where(name: "Guest").count
   end
 end
