@@ -2,6 +2,7 @@
 
 <section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>">
   <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
+  <button type="button" class="outlines-toggle" aria-pressed="true" data-wall-map-target="outlinesToggle" data-action="wall-map#toggleOutlines">Hide outlines</button>
 
   <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
     <span aria-hidden="true">☰</span><span class="hidden sm:inline">Boulders</span>
