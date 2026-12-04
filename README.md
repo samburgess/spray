@@ -1,17 +1,19 @@
 # Spraymap
 
-A read-only catalog of climbing wall photos and their reviewed hold polygons. The first wall is **VW Spray**, with 522 holds mapped from the original 4032 × 3024 photo.
+A catalog of climbing wall photos and their reviewed hold polygons, with shared boulders that visitors can create and browse. The first wall is **VW Spray**, with 522 holds mapped from the original 4032 × 3024 photo.
 
 ## Run locally
 
-Requires Ruby 4 and Bundler. No database, storage service, or API key is needed.
+Requires Ruby 4 and Bundler. Boulders are stored in a local SQLite database; no external service or API key is needed.
 
 ```sh
-bundle install
+bin/setup --skip-server
 bin/dev
 ```
 
-Open `http://localhost:3000`. Select a wall to see the full photo with its hold outlines. Select a hold to see its number, or download the wall JSON from the list.
+Open http://localhost:3000. Select a wall to see the full photo with its hold outlines. Use the left drawer to browse, search, filter, and sort boulders. Use the right **+** drawer to name a boulder, choose a V0–V17 grade, enter a submitter, and select holds on the photo. Select at least one start hold (green); finish (pink) and feet-only (orange) holds are optional. Saved boulders are visible to every visitor using the same app database. Download the wall's original hold JSON from the wall list.
+
+For a deployed instance, the production SQLite database must be on persistent storage. The Fly configuration mounts a volume at /rails/storage; create a volume named data before the first deployment. Run a single app Machine when using this SQLite file, since Fly volumes are local to their Machine.
 
 ## Wall files
 

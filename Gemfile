@@ -7,6 +7,7 @@ gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
 gem "tailwindcss-rails"
+gem "sqlite3", ">= 2.1"
 
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]

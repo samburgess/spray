@@ -1,7 +1,15 @@
 <% content_for :title, "#{@wall.name} · Spraymap" %>
 
-<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map">
+<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>">
   <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
+
+  <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
+    <span aria-hidden="true">☰</span><span class="hidden sm:inline">Boulders</span>
+  </button>
+  <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add boulder" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
+    <span aria-hidden="true" class="text-2xl leading-none">+</span>
+  </button>
+
   <div class="wall-stage" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
     <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
     <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
@@ -15,4 +23,90 @@
       <% end %>
     </svg>
   </div>
+
+  <div class="drawer-backdrop" hidden data-wall-map-target="backdrop" data-action="click->wall-map#closeDrawers"></div>
+
+  <aside id="boulders-drawer" class="wall-drawer wall-drawer-left" aria-label="Boulders" aria-hidden="true" inert data-wall-map-target="listDrawer">
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-eyebrow">Wall routes</p>
+        <h2 class="drawer-title">Boulders</h2>
+        <p class="drawer-subtitle" data-wall-map-target="listCount">Loading…</p>
+      </div>
+      <button type="button" class="drawer-close" aria-label="Close boulders" data-action="wall-map#closeDrawers">×</button>
+    </div>
+    <div class="drawer-filters">
+      <label class="drawer-field">
+        <span>Name</span>
+        <input type="search" placeholder="Search boulders" autocomplete="off" data-wall-map-target="nameFilter" data-action="input->wall-map#renderList">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="drawer-field">
+          <span>Grade</span>
+          <select data-wall-map-target="gradeFilter" data-action="change->wall-map#renderList">
+            <option value="">All grades</option>
+            <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+          </select>
+        </label>
+        <label class="drawer-field">
+          <span>Submitter</span>
+          <select data-wall-map-target="submitterFilter" data-action="change->wall-map#renderList">
+            <option value="">Everyone</option>
+          </select>
+        </label>
+      </div>
+      <label class="drawer-field">
+        <span>Sort</span>
+        <select data-wall-map-target="sort" data-action="change->wall-map#renderList">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="grade_asc">Grade: easy to hard</option>
+          <option value="grade_desc">Grade: hard to easy</option>
+        </select>
+      </label>
+    </div>
+    <div class="drawer-list" data-wall-map-target="list"></div>
+  </aside>
+
+  <aside id="add-boulder-drawer" class="wall-drawer wall-drawer-right" aria-label="Add boulder" aria-hidden="true" inert data-wall-map-target="addDrawer">
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-eyebrow">New route</p>
+        <h2 class="drawer-title">Add boulder</h2>
+        <p class="drawer-subtitle">Choose a role, then tap holds on the wall.</p>
+      </div>
+      <button type="button" class="drawer-close" aria-label="Close add boulder" data-action="wall-map#closeDrawers">×</button>
+    </div>
+    <form class="drawer-form" data-wall-map-target="form" data-action="submit->wall-map#saveBoulder">
+      <label class="drawer-field">
+        <span>Boulder name</span>
+        <input type="text" maxlength="80" required placeholder="Name this boulder" data-wall-map-target="nameInput">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="drawer-field">
+          <span>Grade</span>
+          <select required data-wall-map-target="gradeInput">
+            <option value="">Choose grade</option>
+            <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+          </select>
+        </label>
+        <label class="drawer-field">
+          <span>Submitter</span>
+          <input type="text" maxlength="60" required placeholder="Your name" data-wall-map-target="submitterInput">
+        </label>
+      </div>
+
+      <div class="drawer-role-picker" role="group" aria-label="Hold role">
+        <button type="button" class="role-button role-start is-active" aria-pressed="true" data-role="start" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Start <span data-wall-map-target="startCount">0</span></button>
+        <button type="button" class="role-button role-finish" aria-pressed="false" data-role="finish" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Finish <span data-wall-map-target="finishCount">0</span></button>
+        <button type="button" class="role-button role-feet" aria-pressed="false" data-role="feet" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Feet only <span data-wall-map-target="feetCount">0</span></button>
+      </div>
+      <p class="drawer-hint">At least one start hold is required. Finish and feet-only holds are optional. Tap a selected hold again to remove it.</p>
+      <p class="drawer-error" role="alert" hidden data-wall-map-target="formError"></p>
+      <div class="drawer-form-actions">
+        <button type="button" class="drawer-secondary-button" data-action="wall-map#cancelDraft">Cancel</button>
+        <button type="submit" class="drawer-primary-button" disabled data-wall-map-target="saveButton">Save boulder</button>
+      </div>
+    </form>
+  </aside>
 </section>
