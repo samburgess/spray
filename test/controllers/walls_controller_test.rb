@@ -17,6 +17,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "svg[viewBox='0 0 4032 3024']"
     assert_select "polygon", count: 522
+    assert_select "main h1", count: 0
+    assert_select "main button", count: 0
     assert_select "form", count: 0
   end
 

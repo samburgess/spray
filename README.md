@@ -11,7 +11,7 @@ bundle install
 bin/dev
 ```
 
-Open `http://localhost:3000`. Select a wall to inspect its numbered holds. Use the controls to show labels, zoom, and download the JSON.
+Open `http://localhost:3000`. Select a wall to see the full photo with its hold outlines. Select a hold to see its number, or download the wall JSON from the list.
 
 ## Wall files
 

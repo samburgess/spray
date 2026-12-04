@@ -1,41 +1,18 @@
 <% content_for :title, "#{@wall.name} · Spraymap" %>
 
-<div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-  <div>
-    <%= link_to "All walls", walls_path, class: "text-sm text-neutral-400 hover:text-white" %>
-    <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><%= @wall.name %></h1>
-    <p class="mt-2 text-base text-neutral-400"><%= pluralize(@wall.holds.size, "hold") %></p>
-  </div>
-  <%= link_to "Download JSON", map_wall_path(@wall.id), class: "inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white hover:bg-white/10", data: { turbo: false } %>
-</div>
-
-<section class="overflow-hidden rounded-2xl border border-white/10 bg-[#111113] shadow-[0_18px_60px_rgba(0,0,0,0.3)]" data-controller="wall-map">
-  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#1a1a1d] p-4">
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" class="map-button" aria-pressed="true" data-action="wall-map#toggleOutlines" data-wall-map-target="outlinesButton">Outlines</button>
-      <button type="button" class="map-button" aria-pressed="false" data-action="wall-map#toggleLabels" data-wall-map-target="labelsButton">Labels</button>
-      <div class="flex items-center gap-2" aria-label="Wall zoom">
-        <button type="button" class="map-button" aria-label="Zoom out" data-action="wall-map#zoomOut" data-wall-map-target="zoomOutButton">−</button>
-        <span class="min-w-12 text-center text-sm tabular-nums text-neutral-300" data-wall-map-target="zoomLabel">100%</span>
-        <button type="button" class="map-button" aria-label="Zoom in" data-action="wall-map#zoomIn" data-wall-map-target="zoomInButton">+</button>
-        <button type="button" class="map-button" data-action="wall-map#resetZoom">Fit</button>
-      </div>
-    </div>
-    <p class="text-sm text-neutral-300" role="status" aria-live="polite" data-wall-map-target="selection">Select a hold to see its ID.</p>
-  </div>
-  <div class="wall-viewport" data-wall-map-target="viewport">
-    <div class="wall-stage" data-wall-map-target="stage">
-      <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
-      <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>" data-wall-map-target="overlay">
-        <% @wall.holds.each do |hold| %>
-          <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
-            <title><%= hold.id %></title>
-            <polygon points="<%= hold.polygon_points %>" class="hold-polygon" vector-effect="non-scaling-stroke"></polygon>
-            <% x, y = hold.label_position %>
-            <text x="<%= x %>" y="<%= y %>" class="hold-label" text-anchor="middle" dominant-baseline="central"><%= hold.id.delete_prefix("H") %></text>
-          </g>
-        <% end %>
-      </svg>
-    </div>
+<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map">
+  <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
+  <div class="wall-stage" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
+    <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
+    <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
+      <% @wall.holds.each do |hold| %>
+        <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
+          <title><%= hold.id %></title>
+          <polygon points="<%= hold.polygon_points %>" class="hold-polygon" vector-effect="non-scaling-stroke"></polygon>
+          <% x, y = hold.label_position %>
+          <text x="<%= x %>" y="<%= y %>" class="hold-label" text-anchor="middle" dominant-baseline="central"><%= hold.id.delete_prefix("H") %></text>
+        </g>
+      <% end %>
+    </svg>
   </div>
 </section>
