@@ -15,7 +15,7 @@ Open http://localhost:3000. Anyone can browse walls and boulders. Sign in with G
 
 ## Google sign-in
 
-Create a Google OAuth client of type **Web application** in the [Google Cloud Console](https://developers.google.com/identity/protocols/oauth2/web-server#creatingcred). Add `http://localhost:3000/auth/google_oauth2/callback` as an authorized redirect URI for local development (or the matching host and port you use). Add `https://YOUR_DOMAIN/auth/google_oauth2/callback` for production. Redirect URIs must match exactly.
+Create a Google OAuth client of type **Web application** in the [Google Cloud Console](https://developers.google.com/identity/protocols/oauth2/web-server#creatingcred). Add the exact address you use in the browser as an authorized redirect URI: for example, `http://localhost:3000/auth/google_oauth2/callback` or `http://127.0.0.1:3100/auth/google_oauth2/callback`. Add `https://YOUR_DOMAIN/auth/google_oauth2/callback` for production. The host, port, and path must match exactly.
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the app process environment before running `bin/dev`. In production, set them as secrets on the host. Never commit the client secret. When credentials are absent, the app remains browsable but shows that Google sign-in is unavailable.
 
