@@ -1,4 +1,4 @@
-# Spraymap
+# Spray
 
 A catalog of climbing wall photos and their reviewed hold polygons, with shared boulders that visitors can create and browse. The first wall is **VW Spray**, with 522 holds mapped from the original 4032 × 3024 photo.
 

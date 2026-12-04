@@ -9,6 +9,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     get login_url
     assert_response :success
+    assert_select "title", "Sign in · Spray"
+    assert_select "p", "Spray account"
     assert_select "form[action='/auth/google_oauth2'][data-turbo='false']"
   ensure
     ENV["GOOGLE_CLIENT_ID"] = client_id

@@ -5,6 +5,9 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     get walls_url
 
     assert_response :success
+    assert_select "title", "Walls · Spray"
+    assert_select "meta[name='application-name'][content='Spray']"
+    assert_select "header", text: /Spray/
     assert_select "h1", "Walls"
     assert_select "h2", "VW Spray"
     assert_select "a[href=?]", map_wall_path("vw-spray"), text: "Download JSON"
