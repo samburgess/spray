@@ -1,6 +1,20 @@
 require "test_helper"
 
 class SessionsControllerTest < ActionDispatch::IntegrationTest
+  test "Google sign-in uses a full page navigation" do
+    client_id = ENV["GOOGLE_CLIENT_ID"]
+    client_secret = ENV["GOOGLE_CLIENT_SECRET"]
+    ENV["GOOGLE_CLIENT_ID"] = "test-client"
+    ENV["GOOGLE_CLIENT_SECRET"] = "test-secret"
+
+    get login_url
+    assert_response :success
+    assert_select "form[action='/auth/google_oauth2'][data-turbo='false']"
+  ensure
+    ENV["GOOGLE_CLIENT_ID"] = client_id
+    ENV["GOOGLE_CLIENT_SECRET"] = client_secret
+  end
+
   test "signs in through Google and returns to the wall" do
     get login_url(return_to: wall_path("vw-spray"))
     assert_response :success
