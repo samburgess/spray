@@ -9,8 +9,8 @@
   <%= link_to "Download JSON", map_wall_path(@wall.id), class: "inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white hover:bg-white/10", data: { turbo: false } %>
 </div>
 
-<section class="overflow-hidden rounded-2xl border border-white/10 bg-black" data-controller="wall-map">
-  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#171717] p-4">
+<section class="overflow-hidden rounded-2xl border border-white/10 bg-[#111113] shadow-[0_18px_60px_rgba(0,0,0,0.3)]" data-controller="wall-map">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#1a1a1d] p-4">
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="map-button" aria-pressed="true" data-action="wall-map#toggleOutlines" data-wall-map-target="outlinesButton">Outlines</button>
       <button type="button" class="map-button" aria-pressed="false" data-action="wall-map#toggleLabels" data-wall-map-target="labelsButton">Labels</button>

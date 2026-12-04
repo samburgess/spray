@@ -5,6 +5,8 @@
 }
 
 @layer base {
+  html { color-scheme: dark; background: #0b0b0d; }
+  body { background-image: radial-gradient(circle at 50% -15%, #222226 0, #0b0b0d 42rem); }
   ::selection { background: #e5e5e5; color: #0a0a0a; }
   button, a { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 4px; }
@@ -14,18 +16,22 @@
   min-height: 44px;
   min-width: 44px;
   padding: 8px 12px;
-  border: 1px solid #525252;
+  border: 1px solid #45454a;
   border-radius: 8px;
   font-size: 14px;
+  color: #d4d4d8;
+  background: #202023;
   cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
-.map-button[aria-pressed="true"] { border-color: #e5e5e5; background: #262626; color: #fff; }
+.map-button:hover:not(:disabled) { border-color: #77777d; background: #2b2b2f; color: #fff; }
+.map-button[aria-pressed="true"] { border-color: #a1a1aa; background: #36363b; color: #fff; }
 .map-button:disabled { opacity: .35; cursor: default; }
 .wall-viewport { max-height: 78vh; overflow: auto; overscroll-behavior: contain; }
 .wall-stage { position: relative; width: 100%; }
 .wall-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hold-group { cursor: pointer; outline: none; }
-.hold-polygon { fill: rgb(255 255 255 / .04); stroke: #e5e5e5; stroke-width: 1; }
+.hold-polygon { fill: rgb(255 255 255 / .02); stroke: rgb(245 245 245 / .8); stroke-width: 1; filter: drop-shadow(0 0 1px rgb(0 0 0 / .85)); }
 .hold-label {
   display: none;
   fill: white;

@@ -21,11 +21,11 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-[#0a0a0a] text-neutral-100 antialiased">
-    <header class="border-b border-white/10 bg-[#0a0a0a]/95 backdrop-blur">
+  <body class="min-h-screen bg-[#0b0b0d] text-neutral-100 antialiased">
+    <header class="border-b border-white/10 bg-[#111113]/90 backdrop-blur-xl">
       <div class="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <%= link_to root_path, class: "group flex items-center gap-3" do %>
-          <span class="grid size-9 place-items-center rounded-lg bg-white font-black text-black transition-transform group-hover:-rotate-3">S</span>
+          <span class="grid size-9 place-items-center rounded-lg border border-white/20 bg-white/10 font-black text-white transition-colors group-hover:bg-white/20">S</span>
           <span><span class="block text-sm font-semibold tracking-wide">Spraymap</span><span class="block text-xs text-neutral-500">Wall library</span></span>
         <% end %>
         <%= link_to "Walls", walls_path, class: "min-h-11 rounded-lg px-4 py-3 text-sm font-semibold text-neutral-300 hover:text-white" %>
@@ -38,7 +38,7 @@
       </div>
     <% end %>
 
-    <main class="mx-auto w-full max-w-[1500px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main class="mx-auto w-full max-w-[1500px] px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
       <%= yield %>
     </main>
   </body>
