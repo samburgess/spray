@@ -5,27 +5,27 @@
 }
 
 @layer base {
-  ::selection { background: #bef264; color: #0b0d0c; }
+  ::selection { background: #e5e5e5; color: #0a0a0a; }
   button, a { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid #bef264; outline-offset: 4px; }
+  :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 4px; }
 }
 
 .map-button {
   min-height: 44px;
   min-width: 44px;
   padding: 8px 12px;
-  border: 1px solid #44403c;
+  border: 1px solid #525252;
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
 }
-.map-button[aria-pressed="true"] { border-color: #bef264; color: #d9f99d; }
+.map-button[aria-pressed="true"] { border-color: #e5e5e5; background: #262626; color: #fff; }
 .map-button:disabled { opacity: .35; cursor: default; }
 .wall-viewport { max-height: 78vh; overflow: auto; overscroll-behavior: contain; }
 .wall-stage { position: relative; width: 100%; }
 .wall-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hold-group { cursor: pointer; outline: none; }
-.hold-polygon { fill: rgb(190 242 100 / .05); stroke: #bef264; stroke-width: 1; }
+.hold-polygon { fill: rgb(255 255 255 / .04); stroke: #e5e5e5; stroke-width: 1; }
 .hold-label {
   display: none;
   fill: white;

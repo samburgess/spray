@@ -14,29 +14,27 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-[#0b0d0c] text-stone-100 antialiased">
-    <header class="border-b border-white/10 bg-[#0b0d0c]/95 backdrop-blur">
+  <body class="min-h-screen bg-[#0a0a0a] text-neutral-100 antialiased">
+    <header class="border-b border-white/10 bg-[#0a0a0a]/95 backdrop-blur">
       <div class="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <%= link_to root_path, class: "group flex items-center gap-3" do %>
-          <span class="grid size-9 place-items-center rounded-lg bg-lime-300 font-black text-[#0b0d0c] transition-transform group-hover:-rotate-3">S</span>
-          <span><span class="block text-sm font-semibold tracking-wide">Spraymap</span><span class="block text-xs text-stone-500">Wall library</span></span>
+          <span class="grid size-9 place-items-center rounded-lg bg-white font-black text-black transition-transform group-hover:-rotate-3">S</span>
+          <span><span class="block text-sm font-semibold tracking-wide">Spraymap</span><span class="block text-xs text-neutral-500">Wall library</span></span>
         <% end %>
-        <%= link_to "Walls", walls_path, class: "min-h-11 rounded-lg px-4 py-3 text-sm font-semibold text-stone-300 hover:text-white" %>
+        <%= link_to "Walls", walls_path, class: "min-h-11 rounded-lg px-4 py-3 text-sm font-semibold text-neutral-300 hover:text-white" %>
       </div>
     </header>
 
     <% if notice.present? || alert.present? %>
       <div class="mx-auto max-w-[1500px] px-4 pt-4 sm:px-6 lg:px-8">
-        <div class="rounded-xl border px-4 py-3 text-sm <%= alert.present? ? 'border-red-400/30 bg-red-400/10 text-red-100' : 'border-lime-300/30 bg-lime-300/10 text-lime-100' %>"><%= alert || notice %></div>
+        <div class="rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm text-neutral-100"><%= alert || notice %></div>
       </div>
     <% end %>
 

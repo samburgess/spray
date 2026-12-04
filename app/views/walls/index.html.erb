@@ -1,30 +1,30 @@
 <% content_for :title, "Walls · Spraymap" %>
 
 <section class="mb-9">
-  <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-lime-300">Wall library</p>
+  <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-neutral-400">Wall library</p>
   <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Walls</h1>
-  <p class="mt-4 text-base leading-7 text-stone-400">Choose a wall to explore its holds.</p>
+  <p class="mt-4 text-base leading-7 text-neutral-400">Choose a wall to explore its holds.</p>
 </section>
 
 <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
   <% @walls.each do |wall| %>
     <article class="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.035]">
-      <%= link_to wall_path(wall.id), class: "group block focus-visible:outline-2 focus-visible:outline-lime-300", aria: { label: "Open #{wall.name}" } do %>
-        <div class="aspect-[4/3] overflow-hidden bg-stone-900">
+      <%= link_to wall_path(wall.id), class: "group block focus-visible:outline-2 focus-visible:outline-white", aria: { label: "Open #{wall.name}" } do %>
+        <div class="aspect-[4/3] overflow-hidden bg-neutral-900">
           <%= image_tag wall.image_url, width: wall.image_width, height: wall.image_height, class: "size-full object-cover transition duration-500 group-hover:scale-[1.02]", alt: wall.name, loading: "lazy" %>
         </div>
         <div class="px-5 pt-5">
-          <h2 class="text-xl font-semibold group-hover:text-lime-200"><%= wall.name %></h2>
-          <p class="mt-2 text-sm text-stone-400"><%= pluralize(wall.holds.size, "hold") %></p>
+          <h2 class="text-xl font-semibold group-hover:text-white"><%= wall.name %></h2>
+          <p class="mt-2 text-sm text-neutral-400"><%= pluralize(wall.holds.size, "hold") %></p>
         </div>
       <% end %>
       <div class="flex items-center justify-between gap-4 p-5">
-        <%= link_to "Open wall", wall_path(wall.id), class: "inline-flex min-h-11 items-center rounded-lg bg-lime-300 px-4 py-2 text-sm font-semibold text-stone-950 hover:bg-lime-200" %>
-        <%= link_to "Download JSON", map_wall_path(wall.id), class: "inline-flex min-h-11 items-center text-sm font-medium text-stone-300 underline decoration-stone-600 underline-offset-4 hover:text-white", data: { turbo: false } %>
+        <%= link_to "Open wall", wall_path(wall.id), class: "inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-neutral-200" %>
+        <%= link_to "Download JSON", map_wall_path(wall.id), class: "inline-flex min-h-11 items-center text-sm font-medium text-neutral-300 underline decoration-neutral-600 underline-offset-4 hover:text-white", data: { turbo: false } %>
       </div>
     </article>
   <% end %>
 </div>
 <% if @walls.empty? %>
-  <p class="rounded-xl border border-white/10 p-6 text-stone-400">No walls are available yet.</p>
+  <p class="rounded-xl border border-white/10 p-6 text-neutral-400">No walls are available yet.</p>
 <% end %>

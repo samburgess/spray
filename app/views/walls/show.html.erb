@@ -2,26 +2,26 @@
 
 <div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
   <div>
-    <%= link_to "All walls", walls_path, class: "text-sm text-stone-400 hover:text-white" %>
+    <%= link_to "All walls", walls_path, class: "text-sm text-neutral-400 hover:text-white" %>
     <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"><%= @wall.name %></h1>
-    <p class="mt-2 text-base text-stone-400"><%= pluralize(@wall.holds.size, "hold") %></p>
+    <p class="mt-2 text-base text-neutral-400"><%= pluralize(@wall.holds.size, "hold") %></p>
   </div>
-  <%= link_to "Download JSON", map_wall_path(@wall.id), class: "inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold hover:border-lime-300 hover:text-lime-200", data: { turbo: false } %>
+  <%= link_to "Download JSON", map_wall_path(@wall.id), class: "inline-flex min-h-11 items-center justify-center rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold hover:border-white hover:bg-white/10", data: { turbo: false } %>
 </div>
 
 <section class="overflow-hidden rounded-2xl border border-white/10 bg-black" data-controller="wall-map">
-  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#121512] p-4">
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#171717] p-4">
     <div class="flex flex-wrap items-center gap-2">
       <button type="button" class="map-button" aria-pressed="true" data-action="wall-map#toggleOutlines" data-wall-map-target="outlinesButton">Outlines</button>
       <button type="button" class="map-button" aria-pressed="false" data-action="wall-map#toggleLabels" data-wall-map-target="labelsButton">Labels</button>
       <div class="flex items-center gap-2" aria-label="Wall zoom">
         <button type="button" class="map-button" aria-label="Zoom out" data-action="wall-map#zoomOut" data-wall-map-target="zoomOutButton">−</button>
-        <span class="min-w-12 text-center text-sm tabular-nums text-stone-300" data-wall-map-target="zoomLabel">100%</span>
+        <span class="min-w-12 text-center text-sm tabular-nums text-neutral-300" data-wall-map-target="zoomLabel">100%</span>
         <button type="button" class="map-button" aria-label="Zoom in" data-action="wall-map#zoomIn" data-wall-map-target="zoomInButton">+</button>
         <button type="button" class="map-button" data-action="wall-map#resetZoom">Fit</button>
       </div>
     </div>
-    <p class="text-sm text-stone-300" role="status" aria-live="polite" data-wall-map-target="selection">Select a hold to see its ID.</p>
+    <p class="text-sm text-neutral-300" role="status" aria-live="polite" data-wall-map-target="selection">Select a hold to see its ID.</p>
   </div>
   <div class="wall-viewport" data-wall-map-target="viewport">
     <div class="wall-stage" data-wall-map-target="stage">
