@@ -10,7 +10,7 @@ export default class extends Controller {
   static targets = [
     "hold", "selection", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
     "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
-    "form", "nameInput", "gradeInput", "submitterInput", "formError", "saveButton",
+    "form", "nameInput", "gradeInput", "formError", "saveButton",
     "roleButton", "startCount", "finishCount", "feetCount"
   ]
 
@@ -276,7 +276,6 @@ export default class extends Controller {
       boulder: {
         name: this.nameInputTarget.value.trim(),
         grade: this.gradeInputTarget.value,
-        submitter: this.submitterInputTarget.value.trim(),
         ...this.draft
       }
     }

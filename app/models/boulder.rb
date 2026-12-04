@@ -1,4 +1,5 @@
 class Boulder < ApplicationRecord
+  belongs_to :user, optional: true
   GRADES = (0..17).map { |number| "V#{number}" }.freeze
   HOLD_ROLES = %i[start_hold_ids finish_hold_ids feet_only_hold_ids].freeze
 

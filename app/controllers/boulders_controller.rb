@@ -1,5 +1,6 @@
 class BouldersController < ApplicationController
   before_action :set_wall
+  before_action :require_user, only: :create
   rescue_from Wall::NotFound, with: :not_found
 
   def index
@@ -7,7 +8,7 @@ class BouldersController < ApplicationController
   end
 
   def create
-    boulder = Boulder.new(boulder_params.merge(wall_id: @wall.id))
+    boulder = current_user.boulders.build(boulder_params.merge(wall_id: @wall.id, submitter: current_user.name))
 
     if boulder.save
       render json: boulder.payload, status: :created
@@ -23,7 +24,7 @@ class BouldersController < ApplicationController
   end
 
   def boulder_params
-    params.require(:boulder).permit(:name, :grade, :submitter, start_hold_ids: [], finish_hold_ids: [], feet_only_hold_ids: [])
+    params.require(:boulder).permit(:name, :grade, start_hold_ids: [], finish_hold_ids: [], feet_only_hold_ids: [])
   end
 
   def not_found

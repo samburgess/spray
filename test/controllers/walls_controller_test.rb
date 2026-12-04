@@ -19,7 +19,7 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "polygon", count: 522
     assert_select "main h1", count: 0
     assert_select "button[aria-controls='boulders-drawer']"
-    assert_select "button[aria-controls='add-boulder-drawer']"
+    assert_select "a[aria-label='Sign in to add boulder']"
     assert_select "button[data-action='wall-map#toggleOutlines']", count: 0
     assert_select "form[data-action='submit->wall-map#saveBoulder']"
   end
