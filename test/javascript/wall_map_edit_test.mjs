@@ -1,0 +1,96 @@
+import { readFile } from "node:fs/promises"
+import assert from "node:assert/strict"
+import test from "node:test"
+
+const source = (await readFile(new URL("../../app/javascript/controllers/wall_map_controller.js", import.meta.url), "utf8"))
+  .replace('import { Controller } from "@hotwired/stimulus"', 'class Controller {}')
+const { default: WallMap } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`)
+
+test("clicking the selected route clears its preview", () => {
+  const controller = new WallMap()
+  controller.routeType = "boulder"
+  controller.collections = { boulder: [{ id: 5, name: "Original" }], circuit: [] }
+  controller.selectionTarget = {}
+  controller.renderHolds = () => {}
+  controller.renderList = () => {}
+  controller.closeDrawers = () => {}
+  const event = { currentTarget: { dataset: { routeId: "5" } } }
+
+  controller.previewRoute(event)
+  assert.equal(controller.selectedRouteId, 5)
+  assert.equal(controller.selectionTarget.textContent, "Selected boulder: Original")
+
+  controller.previewRoute(event)
+  assert.equal(controller.selectedRouteId, null)
+  assert.equal(controller.selectionTarget.textContent, "No hold selected.")
+})
+
+test("editing loads existing boulder roles into a separate draft", () => {
+  const route = {
+    id: 5, editable: true, name: "Original", grade: "V2", feet_mode: "set",
+    start_hold_ids: ["H0001"], hand_foot_hold_ids: ["H0002"], finish_hold_ids: ["H0003"], feet_only_hold_ids: []
+  }
+  const controller = new WallMap()
+  controller.routeType = "boulder"
+  controller.collections = { boulder: [route], circuit: [] }
+  controller.nameInputTarget = { value: "", focus() {} }
+  controller.gradeInputTarget = { value: "" }
+  controller.clearFormError = () => {}
+  controller.renderType = () => {}
+  controller.renderRoleButtons = () => {}
+  controller.renderHolds = () => {}
+  controller.renderList = () => {}
+  controller.showDrawer = () => {}
+
+  controller.editRoute({ currentTarget: { dataset: { routeId: "5" } } })
+  assert.equal(controller.editingRouteId, 5)
+  assert.equal(controller.nameInputTarget.value, "Original")
+  assert.equal(controller.gradeInputTarget.value, "V2")
+  assert.deepEqual(controller.draft.hand_foot_hold_ids, ["H0002"])
+  controller.draft.hand_foot_hold_ids.push("H0004")
+  assert.deepEqual(route.hand_foot_hold_ids, ["H0002"])
+})
+
+test("saving an edited boulder uses PATCH and replaces its list entry", async () => {
+  const controller = new WallMap()
+  const original = { id: 5, name: "Original" }
+  controller.routeType = "boulder"
+  controller.collections = { boulder: [original], circuit: [] }
+  controller.loadVersions = { boulder: 0, circuit: 0 }
+  controller.loadErrors = {}
+  controller.bouldersUrlValue = "/walls/vw-spray/boulders"
+  controller.editingRouteId = 5
+  controller.draft = { feet_mode: "set", start_hold_ids: ["H0001"], hand_foot_hold_ids: ["H0002"], finish_hold_ids: [], feet_only_hold_ids: [] }
+  controller.nameInputTarget = { value: "Revised" }
+  controller.gradeInputTarget = { value: "V3" }
+  controller.formTarget = { reportValidity: () => true }
+  controller.selectionTarget = {}
+  controller.addToggleTarget = { focus() {} }
+  controller.clearFormError = () => {}
+  controller.renderRoleButtons = () => {}
+  controller.renderSubmitters = () => {}
+  controller.renderList = () => {}
+  controller.renderHolds = () => {}
+  controller.closeDrawers = () => {}
+  controller.discardDraft = () => { controller.editingRouteId = null }
+  const previousDocument = globalThis.document
+  const previousFetch = globalThis.fetch
+  let request
+  globalThis.document = { querySelector: () => ({ content: "csrf" }) }
+  globalThis.fetch = async (url, options) => {
+    request = { url, ...options }
+    return { ok: true, json: async () => ({ ...original, name: "Revised", editable: true }) }
+  }
+  try {
+    await controller.saveRoute({ preventDefault() {} })
+    assert.equal(request.url, "/walls/vw-spray/boulders/5")
+    assert.equal(request.method, "PATCH")
+    assert.equal(JSON.parse(request.body).boulder.name, "Revised")
+    assert.equal(controller.collections.boulder.length, 1)
+    assert.equal(controller.collections.boulder[0].name, "Revised")
+    assert.equal(controller.selectionTarget.textContent, "Updated boulder: Revised")
+  } finally {
+    globalThis.document = previousDocument
+    globalThis.fetch = previousFetch
+  }
+})

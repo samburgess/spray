@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_040000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_070000) do
   create_table "boulders", force: :cascade do |t|
     t.string "wall_id", null: false
     t.string "name", null: false
@@ -22,8 +22,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_040000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.string "feet_mode", default: "set", null: false
+    t.json "hand_foot_hold_ids", default: [], null: false
     t.index ["user_id"], name: "index_boulders_on_user_id"
     t.index ["wall_id", "created_at"], name: "index_boulders_on_wall_id_and_created_at"
+  end
+
+  create_table "circuits", force: :cascade do |t|
+    t.string "wall_id", null: false
+    t.string "name", null: false
+    t.string "grade", null: false
+    t.string "submitter", null: false
+    t.string "feet_mode", default: "set", null: false
+    t.json "start_hold_ids", default: [], null: false
+    t.json "finish_hold_ids", default: [], null: false
+    t.json "feet_only_hold_ids", default: [], null: false
+    t.integer "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.json "hand_foot_hold_ids", default: [], null: false
+    t.index ["user_id"], name: "index_circuits_on_user_id"
+    t.index ["wall_id", "created_at"], name: "index_circuits_on_wall_id_and_created_at"
   end
 
   create_table "users", force: :cascade do |t|
@@ -36,5 +55,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_040000) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  create_table "wall_admins", force: :cascade do |t|
+    t.string "wall_id", null: false
+    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_wall_admins_on_user_id"
+    t.index ["wall_id", "user_id"], name: "index_wall_admins_on_wall_id_and_user_id", unique: true
+  end
+
+  create_table "wall_settings", force: :cascade do |t|
+    t.string "wall_id", null: false
+    t.string "name", limit: 80, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wall_id"], name: "index_wall_settings_on_wall_id", unique: true
+  end
+
   add_foreign_key "boulders", "users"
+  add_foreign_key "circuits", "users"
+  add_foreign_key "wall_admins", "users"
 end

@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   def require_user
     return if current_user
 
-    render json: { errors: [ "Sign in with Google to add a boulder." ] }, status: :unauthorized
+    render json: { errors: [ "Sign in with Google to create or edit a route." ] }, status: :unauthorized
   end
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.

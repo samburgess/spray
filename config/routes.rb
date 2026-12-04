@@ -5,9 +5,11 @@ Rails.application.routes.draw do
   get "auth/failure", to: "sessions#failure"
   delete "logout", to: "sessions#destroy", as: :logout
 
-  resources :walls, only: %i[index show] do
+  resources :walls, only: %i[index show update] do
+    resources :wall_admins, only: %i[create destroy]
     get "map", on: :member, defaults: { format: :json }
-    resources :boulders, only: %i[index create], defaults: { format: :json }
+    resources :boulders, only: %i[index create update], defaults: { format: :json }
+    resources :circuits, only: %i[index create], defaults: { format: :json }
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
