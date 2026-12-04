@@ -1,31 +1,19 @@
 require "test_helper"
 
 class WallTest < ActiveSupport::TestCase
-  test "requires a supported image" do
-    wall = Wall.new(name: "No photo")
-    assert_not wall.valid?
-    assert_includes wall.errors[:image], "is required"
+  test "loads the reviewed map and matching image" do
+    wall = Wall.find("vw-spray")
+
+    assert_equal "VW Spray", wall.name
+    assert_equal 4032, wall.image_width
+    assert_equal 3024, wall.image_height
+    assert_equal 522, wall.holds.size
+    assert_equal wall.holds.size, wall.holds.map(&:id).uniq.size
+    assert wall.holds.any? { |hold| hold.polygon.length > 24 }
+    assert wall.holds.any? { |hold| hold.polygon.flatten.max > 1000 }
   end
 
-  test "accepts a PNG wall image" do
-    wall = Wall.new(name: "Good wall")
-    wall.image.attach(
-      io: File.open(Rails.root.join("test/fixtures/files/demo-wall.png")),
-      filename: "demo-wall.png",
-      content_type: "image/png"
-    )
-
-    assert wall.valid?
-  end
-
-  test "accepts the real JPEG spray wall fixture" do
-    wall = Wall.new(name: "Real spray wall")
-    wall.image.attach(
-      io: File.open(Rails.root.join("test/fixtures/files/real-spray-wall.jpeg")),
-      filename: "real-spray-wall.jpeg",
-      content_type: "image/jpeg"
-    )
-
-    assert wall.valid?
+  test "rejects unknown walls" do
+    assert_raises(Wall::NotFound) { Wall.find("unknown") }
   end
 end

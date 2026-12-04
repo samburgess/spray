@@ -1,45 +1,42 @@
 require "test_helper"
 
 class WallsControllerTest < ActionDispatch::IntegrationTest
-  setup do
-    wall_records.each do |wall|
-      wall.image.attach(
-        io: File.open(Rails.root.join("test/fixtures/files/demo-wall.png")),
-        filename: "demo-wall.png",
-        content_type: "image/png"
-      )
-    end
-  end
-
-  test "lists walls" do
+  test "lists the reviewed wall and its JSON" do
     get walls_url
+
     assert_response :success
-    assert_select "h1", /spray wall/i
+    assert_select "h1", "Walls"
+    assert_select "h2", "VW Spray"
+    assert_select "a[href=?]", map_wall_path("vw-spray"), text: "Download JSON"
+    assert_select "a", text: /Add wall/, count: 0
   end
 
-  test "shows upload form" do
-    get new_wall_url
+  test "shows all holds in the original image coordinate system" do
+    get wall_url("vw-spray")
+
     assert_response :success
-    assert_select "form"
+    assert_select "svg[viewBox='0 0 4032 3024']"
+    assert_select "polygon", count: 522
+    assert_select "main h1", count: 0
+    assert_select "button[aria-controls='boulders-drawer']"
+    assert_select "button[aria-controls='add-boulder-drawer']"
+    assert_select "button[data-action='wall-map#toggleOutlines']", count: 0
+    assert_select "form[data-action='submit->wall-map#saveBoulder']"
   end
 
-  test "shows review experience" do
-    get wall_url(walls(:one))
+  test "downloads the exact reviewed JSON file" do
+    get map_wall_url("vw-spray")
+
     assert_response :success
-    assert_select "textarea[name='analysis_run[instruction]']"
-    assert_select "polygon", minimum: 1
-    assert_select "strong", text: "Illustrative demo result."
+    assert_equal "application/json", response.media_type
+    assert_equal Rails.root.join("data/walls/vw-spray.json").binread, response.body
   end
 
-  test "approves a reviewed wall" do
-    post approve_wall_url(walls(:one))
-    assert_redirected_to wall_url(walls(:one))
-    assert walls(:one).reload.approved?
-  end
+  test "does not expose onboarding endpoints" do
+    get "/walls/new"
+    assert_response :not_found
 
-  private
-
-  def wall_records
-    [ walls(:one), walls(:two) ]
+    post "/walls"
+    assert_response :not_found
   end
 end

@@ -1,11 +1,9 @@
 require "test_helper"
 
 class HoldTest < ActiveSupport::TestCase
-  test "formats normalized polygon points for the overlay" do
-    assert_equal "10.0,10.0 50.0,10.0 50.0,50.0 10.0,50.0", holds(:one).polygon_points
-  end
+  test "preserves every vertex in pixel coordinates" do
+    hold = Hold.new("id" => "H0001", "polygon" => [ [ 1, 2 ], [ 2001, 1001 ], [ 3, 4 ] ])
 
-  test "confidence percentage is readable" do
-    assert_equal 65, holds(:one).confidence_percent
+    assert_equal "1,2 2001,1001 3,4", hold.polygon_points
   end
 end

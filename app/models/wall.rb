@@ -1,32 +1,71 @@
-class Wall < ApplicationRecord
-  has_one_attached :image
-  has_many :holds, -> { order(:sort_order, :stable_key) }, dependent: :destroy
-  has_many :analysis_runs, dependent: :destroy
+require "json"
 
-  enum :status, { draft: 0, processing: 1, needs_review: 2, approved: 3, failed: 4 }
+# The catalog and reviewed JSON files are the only source of wall data.
+class Wall
+  class NotFound < StandardError; end
+  class InvalidMap < StandardError; end
 
-  validates :name, presence: true, length: { maximum: 120 }
-  validate :acceptable_image
+  attr_reader :id, :name, :image_url, :map_path, :document, :holds
 
-  def uncertain_holds
-    holds.select(&:uncertain?)
+  def self.all
+    JSON.parse(Rails.root.join("config/walls.json").read).map { |entry| new(entry) }
   end
 
-  def provider_label
-    analysis_runs.completed.order(completed_at: :desc).first&.provider ||
-      Intelligence::Configuration.provider_name
+  def self.find(id)
+    all.find { |wall| wall.id == id } || raise(NotFound, "Wall not found")
+  end
+
+  def initialize(entry)
+    @id = entry.fetch("id")
+    @name = entry.fetch("name")
+    @image_url = entry.fetch("image")
+    @map_path = Rails.root.join("data/walls", entry.fetch("map"))
+    @document = JSON.parse(map_path.read)
+    validate_map!
+    @holds = document.fetch("holds").map { |hold| Hold.new(hold) }
+  end
+
+  def image_width
+    document.fetch("image").fetch("width")
+  end
+
+  def image_height
+    document.fetch("image").fetch("height")
+  end
+
+  def view_box
+    "0 0 #{image_width} #{image_height}"
   end
 
   private
 
-  def acceptable_image
-    unless image.attached?
-      errors.add(:image, "is required")
-      return
+  def validate_map!
+    coordinates = document.fetch("coordinate_system")
+    unless coordinates.values_at("units", "origin", "x_direction", "y_direction", "vertex_format") ==
+        [ "pixels", "top_left", "right", "down", [ "x", "y" ] ]
+      raise InvalidMap, "#{id}: expected top-left pixel coordinates"
     end
-
-    errors.add(:image, "must be a PNG, JPEG, or WebP image") unless
-      %w[image/png image/jpeg image/webp].include?(image.blob.content_type)
-    errors.add(:image, "must be smaller than 20 MB") if image.blob.byte_size > 20.megabytes
+    unless [ image_width, image_height ].all? { |value| value.is_a?(Integer) && value.positive? }
+      raise InvalidMap, "#{id}: image dimensions must be positive integers"
+    end
+    maps = document.fetch("holds")
+    unless maps.is_a?(Array) && maps.any? && maps.size == document.fetch("hold_count")
+      raise InvalidMap, "#{id}: hold count does not match the map"
+    end
+    keys = maps.map { |hold| hold.fetch("id") }
+    unless keys.all? { |key| key.is_a?(String) && key.match?(/\AH\d+\z/) } && keys.uniq == keys
+      raise InvalidMap, "#{id}: hold IDs must be unique"
+    end
+    maps.each do |hold|
+      polygon = hold.fetch("polygon")
+      valid = polygon.is_a?(Array) && polygon.size >= 3 && polygon.all? do |point|
+        point.is_a?(Array) && point.size == 2 && point.all? { |n| n.is_a?(Numeric) && n.finite? } &&
+          point[0].between?(0, image_width) && point[1].between?(0, image_height)
+      end
+      raise InvalidMap, "#{id}: invalid polygon for #{hold.fetch('id')}" unless valid
+    end
+    unless File.file?(Rails.root.join("public", image_url.delete_prefix("/")))
+      raise InvalidMap, "#{id}: matching wall image is missing"
+    end
   end
 end

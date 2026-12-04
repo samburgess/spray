@@ -1,113 +1,112 @@
 <% content_for :title, "#{@wall.name} · Spraymap" %>
 
-<div class="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-  <div>
-    <%= link_to "All walls", walls_path, class: "text-sm text-stone-500 hover:text-white" %>
-    <div class="mt-3 flex flex-wrap items-center gap-3">
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl"><%= @wall.name %></h1>
-      <span class="rounded-full border px-2.5 py-1 text-xs font-semibold <%= @wall.approved? ? 'border-lime-300/30 bg-lime-300/10 text-lime-200' : 'border-amber-300/30 bg-amber-300/10 text-amber-100' %>"><%= @wall.status.humanize %></span>
-    </div>
-    <p class="mt-2 text-sm text-stone-500"><%= pluralize(@wall.holds.size, "hold") %> · <%= pluralize(@wall.parse_revision_count, "analysis pass") %> · <%= @wall.provider_label.humanize %></p>
-  </div>
-  <% if @wall.needs_review? %>
-    <%= button_to "Everything looks good", approve_wall_path(@wall), method: :post, class: "min-h-11 w-full rounded-xl bg-lime-300 px-5 py-2.5 font-semibold text-[#0b0d0c] transition hover:bg-lime-200 sm:w-auto", data: { turbo_confirm: "Approve this hold map? You can still view it afterward." } %>
-  <% end %>
-</div>
+<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>">
+  <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
 
-<% if @wall.provider_label == "mock" %>
-  <div class="mb-6 rounded-xl border border-sky-300/20 bg-sky-300/[0.07] px-4 py-3 text-sm leading-6 text-sky-100">
-    <strong class="font-semibold">Illustrative demo result.</strong>
-    The local mock provider does not inspect this photo. Configure OpenAI or Gemini to evaluate hold-detection accuracy; this view only verifies the upload, overlay, review, and approval workflow.
-  </div>
-<% end %>
+  <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
+    <span aria-hidden="true">☰</span><span class="hidden sm:inline">Boulders</span>
+  </button>
+  <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add boulder" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
+    <span aria-hidden="true" class="text-2xl leading-none">+</span>
+  </button>
 
-<% if @wall.processing? || @wall.draft? %>
-  <section class="grid min-h-[32rem] place-items-center rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-center" data-controller="poll" data-poll-interval-value="2200">
-    <div class="max-w-md">
-      <span class="mx-auto block size-14 animate-spin rounded-full border-2 border-white/10 border-t-lime-300"></span>
-      <h2 class="mt-6 text-2xl font-semibold">Mapping the holds</h2>
-      <p class="mt-3 leading-7 text-stone-400">The provider is tracing each hold and flagging physical relationships that need a human decision.</p>
-      <div class="mt-6 flex justify-center gap-2 text-xs text-stone-500"><span>Upload complete</span><span>·</span><span>Analysis running</span></div>
-    </div>
-  </section>
-<% elsif @wall.failed? %>
-  <section class="rounded-2xl border border-red-400/20 bg-red-400/[0.06] p-6 sm:p-10">
-    <p class="text-sm font-semibold text-red-200">Analysis stopped</p>
-    <h2 class="mt-2 text-2xl font-semibold">The provider could not finish this wall.</h2>
-    <p class="mt-3 max-w-2xl text-sm leading-6 text-red-100/70"><%= @wall.last_error %></p>
-    <%= button_to "Try again", retry_parse_wall_path(@wall), method: :post, class: "mt-6 min-h-11 rounded-xl bg-white px-5 py-2.5 font-semibold text-stone-950" %>
-  </section>
-<% else %>
-  <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]" data-controller="wall-map">
-    <section class="overflow-hidden rounded-2xl border border-white/10 bg-black">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#121512] px-4 py-3 sm:px-5">
-        <div class="flex items-center gap-4 text-xs text-stone-400">
-          <span class="flex items-center gap-2"><i class="size-2 rounded-full bg-lime-300"></i>Mapped</span>
-          <span class="flex items-center gap-2"><i class="size-2 rounded-full bg-amber-300"></i>Needs review</span>
-        </div>
-        <span class="text-xs text-stone-500">Tap a hold to inspect it</span>
-      </div>
-      <div class="relative" data-wall-map-target="stage">
-        <%= image_tag @wall.image, class: "block h-auto w-full select-none", alt: "#{@wall.name} with parsed holds" %>
-        <svg class="absolute inset-0 size-full" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Parsed hold outlines">
-          <% @wall.holds.each do |hold| %>
-            <g class="hold-group" data-wall-map-target="hold" data-hold-key="<%= hold.stable_key %>" data-action="click->wall-map#select">
-              <polygon points="<%= hold.polygon_points %>" class="hold-polygon <%= hold.uncertain? ? 'is-uncertain' : 'is-accepted' %>" vector-effect="non-scaling-stroke"></polygon>
-              <% center_x = hold.polygon.sum { |point| point[0].to_f } / hold.polygon.length %>
-              <% center_y = hold.polygon.sum { |point| point[1].to_f } / hold.polygon.length %>
-              <text x="<%= center_x %>" y="<%= center_y %>" class="hold-label" text-anchor="middle" dominant-baseline="central" vector-effect="non-scaling-stroke"><%= hold.stable_key.delete_prefix("H") %></text>
-            </g>
-          <% end %>
-        </svg>
-      </div>
-    </section>
-
-    <aside class="space-y-5 xl:sticky xl:top-6">
-      <% if @wall.approved? %>
-        <section class="rounded-2xl border border-lime-300/20 bg-lime-300/[0.07] p-5">
-          <p class="text-sm font-semibold text-lime-200">Approved map</p>
-          <p class="mt-2 text-sm leading-6 text-stone-300">This wall has been confirmed by an administrator and is ready for route setting.</p>
-          <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-lime-300/15 pt-4 text-sm"><div><dt class="text-stone-500">Holds</dt><dd class="mt-1 text-xl font-semibold"><%= @wall.holds.size %></dd></div><div><dt class="text-stone-500">Approved</dt><dd class="mt-1 font-medium"><%= @wall.approved_at.to_fs(:short) %></dd></div></dl>
-        </section>
-      <% else %>
-        <section class="rounded-2xl border border-white/10 bg-white/[0.035] p-5">
-          <div class="flex items-start justify-between gap-4">
-            <div><p class="text-sm font-semibold text-lime-300">Review pass <%= @wall.parse_revision_count %></p><h2 class="mt-1 text-xl font-semibold">Resolve what the image can’t tell us.</h2></div>
-            <span class="rounded-full bg-amber-300/10 px-2.5 py-1 text-xs font-semibold text-amber-100"><%= @wall.uncertain_holds.size %> open</span>
-          </div>
-          <p class="mt-3 text-sm leading-6 text-stone-400">Describe the correction in your own words. The next pass will redraw the complete map and ask again if anything remains unclear.</p>
-        </section>
-
-        <% if @wall.uncertain_holds.any? %>
-          <section class="space-y-3" aria-label="Uncertain holds">
-            <% @wall.uncertain_holds.each do |hold| %>
-              <button type="button" class="review-question w-full rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-4 text-left transition hover:border-amber-300/40" data-action="wall-map#selectFromList" data-hold-key="<%= hold.stable_key %>" data-wall-map-target="question">
-                <span class="flex items-center justify-between gap-4"><strong class="text-sm text-amber-100"><%= hold.stable_key %></strong><span class="text-xs text-stone-500"><%= hold.confidence_percent %>% confidence</span></span>
-                <span class="mt-2 block text-sm leading-6 text-stone-300"><%= hold.uncertainty_reason %></span>
-              </button>
-            <% end %>
-          </section>
-        <% else %>
-          <div class="rounded-xl border border-lime-300/20 bg-lime-300/[0.06] p-4 text-sm leading-6 text-lime-100">No specific uncertainties remain. Inspect the overlay, then approve it or describe anything that still needs correction.</div>
-        <% end %>
-
-        <%= form_with model: [@wall, @analysis_run], class: "rounded-2xl border border-white/10 bg-white/[0.035] p-5" do |form| %>
-          <%= form.label :instruction, "Explain what should change", class: "block text-sm font-semibold" %>
-          <%= form.text_area :instruction, required: true, rows: 5, placeholder: "Example: H006 is a jib attached to H005. Treat them as one large purple hold. H014 is a single hold; its lower edge is just cropped.", class: "mt-3 min-h-36 w-full resize-y rounded-xl border border-white/15 bg-black/25 p-3 text-base leading-6 outline-none transition placeholder:text-stone-600 focus:border-lime-300 focus:ring-2 focus:ring-lime-300/20" %>
-          <%= form.submit "Revise the hold map", class: "mt-3 min-h-12 w-full cursor-pointer rounded-xl bg-white px-4 py-3 font-semibold text-stone-950 transition hover:bg-lime-300" %>
-        <% end %>
-
-        <%= button_to "Everything looks good", approve_wall_path(@wall), method: :post, class: "min-h-12 w-full rounded-xl bg-lime-300 px-4 py-3 font-semibold text-[#0b0d0c] transition hover:bg-lime-200", data: { turbo_confirm: "Approve this hold map?" } %>
+  <div class="wall-stage" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
+    <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
+    <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
+      <% @wall.holds.each do |hold| %>
+        <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
+          <title><%= hold.id %></title>
+          <polygon points="<%= hold.polygon_points %>" class="hold-polygon" vector-effect="non-scaling-stroke"></polygon>
+          <% x, y = hold.label_position %>
+          <text x="<%= x %>" y="<%= y %>" class="hold-label" text-anchor="middle" dominant-baseline="central"><%= hold.id.delete_prefix("H") %></text>
+        </g>
       <% end %>
-
-      <details class="rounded-xl border border-white/10 bg-white/[0.025] p-4 text-sm text-stone-400">
-        <summary class="cursor-pointer font-medium text-stone-300">Analysis history</summary>
-        <ol class="mt-4 space-y-3 border-l border-white/10 pl-4">
-          <% @wall.analysis_runs.order(created_at: :desc).each do |run| %>
-            <li><p class="font-medium text-stone-300"><%= run.run_type.humanize %> · <%= run.status.humanize %></p><p class="mt-1 text-xs"><%= run.created_at.to_fs(:short) %><%= " · #{run.provider}" if run.provider.present? %></p><p class="mt-1 text-xs leading-5"><%= truncate(run.instruction, length: 110) if run.instruction.present? %></p></li>
-          <% end %>
-        </ol>
-      </details>
-    </aside>
+    </svg>
   </div>
-<% end %>
+
+  <div class="drawer-backdrop" hidden data-wall-map-target="backdrop" data-action="click->wall-map#closeDrawers"></div>
+
+  <aside id="boulders-drawer" class="wall-drawer wall-drawer-left" aria-label="Boulders" aria-hidden="true" inert data-wall-map-target="listDrawer">
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-eyebrow">Wall routes</p>
+        <h2 class="drawer-title">Boulders</h2>
+        <p class="drawer-subtitle" data-wall-map-target="listCount">Loading…</p>
+      </div>
+      <button type="button" class="drawer-close" aria-label="Close boulders" data-action="wall-map#closeDrawers">×</button>
+    </div>
+    <div class="drawer-filters">
+      <label class="drawer-field">
+        <span>Name</span>
+        <input type="search" placeholder="Search boulders" autocomplete="off" data-wall-map-target="nameFilter" data-action="input->wall-map#renderList">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="drawer-field">
+          <span>Grade</span>
+          <select data-wall-map-target="gradeFilter" data-action="change->wall-map#renderList">
+            <option value="">All grades</option>
+            <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+          </select>
+        </label>
+        <label class="drawer-field">
+          <span>Submitter</span>
+          <select data-wall-map-target="submitterFilter" data-action="change->wall-map#renderList">
+            <option value="">Everyone</option>
+          </select>
+        </label>
+      </div>
+      <label class="drawer-field">
+        <span>Sort</span>
+        <select data-wall-map-target="sort" data-action="change->wall-map#renderList">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="grade_asc">Grade: easy to hard</option>
+          <option value="grade_desc">Grade: hard to easy</option>
+        </select>
+      </label>
+    </div>
+    <div class="drawer-list" data-wall-map-target="list"></div>
+  </aside>
+
+  <aside id="add-boulder-drawer" class="wall-drawer wall-drawer-right" aria-label="Add boulder" aria-hidden="true" inert data-wall-map-target="addDrawer">
+    <div class="drawer-header">
+      <div>
+        <p class="drawer-eyebrow">New route</p>
+        <h2 class="drawer-title">Add boulder</h2>
+        <p class="drawer-subtitle">Choose a role, then tap holds on the wall.</p>
+      </div>
+      <button type="button" class="drawer-close" aria-label="Close add boulder" data-action="wall-map#closeDrawers">×</button>
+    </div>
+    <form class="drawer-form" data-wall-map-target="form" data-action="submit->wall-map#saveBoulder">
+      <label class="drawer-field">
+        <span>Boulder name</span>
+        <input type="text" maxlength="80" required placeholder="Name this boulder" data-wall-map-target="nameInput">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="drawer-field">
+          <span>Grade</span>
+          <select required data-wall-map-target="gradeInput">
+            <option value="">Choose grade</option>
+            <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+          </select>
+        </label>
+        <label class="drawer-field">
+          <span>Submitter</span>
+          <input type="text" maxlength="60" required placeholder="Your name" data-wall-map-target="submitterInput">
+        </label>
+      </div>
+
+      <div class="drawer-role-picker" role="group" aria-label="Hold role">
+        <button type="button" class="role-button role-start is-active" aria-pressed="true" data-role="start" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Start <span data-wall-map-target="startCount">0</span></button>
+        <button type="button" class="role-button role-finish" aria-pressed="false" data-role="finish" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Finish <span data-wall-map-target="finishCount">0</span></button>
+        <button type="button" class="role-button role-feet" aria-pressed="false" data-role="feet" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Feet only <span data-wall-map-target="feetCount">0</span></button>
+      </div>
+      <p class="drawer-hint">At least one start hold is required. Finish and feet-only holds are optional. Tap a selected hold again to remove it.</p>
+      <p class="drawer-error" role="alert" hidden data-wall-map-target="formError"></p>
+      <div class="drawer-form-actions">
+        <button type="button" class="drawer-secondary-button" data-action="wall-map#cancelDraft">Cancel</button>
+        <button type="submit" class="drawer-primary-button" disabled data-wall-map-target="saveButton">Save boulder</button>
+      </div>
+    </form>
+  </aside>
+</section>
