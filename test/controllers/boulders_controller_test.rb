@@ -29,7 +29,7 @@ class BouldersControllerTest < ActionDispatch::IntegrationTest
   test "requires a start hold and a valid V grade" do
     assert_no_difference -> { Boulder.count } do
       post wall_boulders_url("vw-spray"), params: {
-        boulder: { name: "No start", grade: "V18", submitter: "Sam", start_hold_ids: [] }
+        boulder: { name: "No start", grade: "V19", submitter: "Sam", start_hold_ids: [] }
       }, as: :json
     end
 
@@ -81,5 +81,50 @@ class BouldersControllerTest < ActionDispatch::IntegrationTest
     }, as: :json
     assert_response :unauthorized
     assert_equal 0, Boulder.where(name: "Guest").count
+  end
+
+  test "submitter can edit boulder details and hold roles" do
+    boulder = Boulder.create!(wall_id: "vw-spray", user: User.find_by!(uid: "google-user-123"),
+      submitter: "Alex Climber", name: "Before", grade: "V2", start_hold_ids: %w[H0001])
+
+    patch wall_boulder_url("vw-spray", boulder), params: { boulder: {
+      name: "After", grade: "V3", feet_mode: "open", start_hold_ids: %w[H0002],
+      hand_foot_hold_ids: %w[H0003], finish_hold_ids: %w[H0004], feet_only_hold_ids: []
+    } }, as: :json
+
+    assert_response :success
+    assert_equal "After", boulder.reload.name
+    assert_equal "V3", boulder.grade
+    assert_equal %w[H0002], boulder.start_hold_ids
+    assert_equal %w[H0003], boulder.hand_foot_hold_ids
+    assert_equal %w[H0004], boulder.finish_hold_ids
+    assert_equal "open", boulder.feet_mode
+    assert response.parsed_body["editable"]
+  end
+
+  test "other users and guests cannot edit a boulder" do
+    boulder = Boulder.create!(wall_id: "vw-spray", user: User.find_by!(uid: "google-user-123"),
+      submitter: "Alex Climber", name: "Original", grade: "V2", start_hold_ids: %w[H0001])
+    delete logout_url
+    patch wall_boulder_url("vw-spray", boulder), params: { boulder: { name: "Guest edit" } }, as: :json
+    assert_response :unauthorized
+
+    sign_in_as_google(uid: "other-user", name: "Other Climber")
+    get wall_boulders_url("vw-spray"), as: :json
+    assert_equal false, response.parsed_body.find { |route| route["id"] == boulder.id }["editable"]
+    patch wall_boulder_url("vw-spray", boulder), params: { boulder: { name: "Other edit" } }, as: :json
+    assert_response :forbidden
+    assert_equal "Original", boulder.reload.name
+  end
+
+  test "invalid edits leave the saved boulder unchanged" do
+    boulder = Boulder.create!(wall_id: "vw-spray", user: User.find_by!(uid: "google-user-123"),
+      submitter: "Alex Climber", name: "Original", grade: "V2", start_hold_ids: %w[H0001])
+    patch wall_boulder_url("vw-spray", boulder), params: { boulder: {
+      name: "Invalid", start_hold_ids: [], hand_foot_hold_ids: %w[H0002]
+    } }, as: :json
+    assert_response :unprocessable_entity
+    assert_equal "Original", boulder.reload.name
+    assert_equal %w[H0001], boulder.start_hold_ids
   end
 end

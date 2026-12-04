@@ -1,35 +1,47 @@
 <% content_for :title, "#{@wall.name} · Spray" %>
 
-<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>">
+<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map<%= ' wall-settings' if current_user&.admin_of?(@wall) %>" data-action="wall-settings:open->wall-map#closeDrawers wall-map:drawer-open->wall-settings#close" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>" data-wall-map-circuits-url-value="<%= wall_circuits_path(@wall.id) %>" data-wall-map-boulder-grades-value="<%= Boulder::GRADES.to_json %>" data-wall-map-circuit-grades-value="<%= Circuit::GRADES.to_json %>">
   <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
   <button type="button" class="outlines-toggle" aria-pressed="true" data-wall-map-target="outlinesToggle" data-action="wall-map#toggleOutlines">Hide outlines</button>
 
-  <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
-    <span aria-hidden="true">☰</span><span class="hidden sm:inline">Boulders</span>
+  <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders and circuits" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
+    <span aria-hidden="true">☰</span><span class="hidden sm:inline">Routes</span>
   </button>
   <% if current_user %>
-    <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add boulder" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
+    <button type="button" class="drawer-trigger drawer-trigger-right" aria-label="Add route" aria-expanded="false" aria-controls="add-boulder-drawer" data-wall-map-target="addToggle" data-action="wall-map#openAdd">
       <span aria-hidden="true" class="text-2xl leading-none">+</span>
     </button>
   <% else %>
-    <%= link_to login_path(return_to: wall_path(@wall.id)), class: "drawer-trigger drawer-trigger-right", "aria-label": "Sign in to add boulder", "aria-expanded": "false", data: { wall_map_target: "addToggle" } do %>
+    <%= link_to login_path(return_to: wall_path(@wall.id)), class: "drawer-trigger drawer-trigger-right", "aria-label": "Sign in to add route", "aria-expanded": "false", data: { wall_map_target: "addToggle" } do %>
       <span aria-hidden="true" class="text-2xl leading-none">+</span>
     <% end %>
   <% end %>
+  <% if current_user&.admin_of?(@wall) %>
+    <button type="button" class="drawer-trigger drawer-trigger-edit" aria-label="Edit wall" aria-expanded="false" aria-controls="wall-settings-<%= @wall.id %>" data-wall-settings-target="toggle" data-action="wall-settings#open">Edit</button>
+  <% end %>
 
-  <div class="wall-stage" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
-    <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
-    <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
-      <% @wall.holds.each do |hold| %>
-        <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
-          <title><%= hold.id %></title>
-          <polygon points="<%= hold.polygon_points %>" class="hold-polygon" vector-effect="non-scaling-stroke"></polygon>
-          <% x, y = hold.label_position %>
-          <text x="<%= x %>" y="<%= y %>" class="hold-label" text-anchor="middle" dominant-baseline="central"><%= hold.id.delete_prefix("H") %></text>
-        </g>
-      <% end %>
-    </svg>
+  <div class="wall-stage" data-controller="wall-zoom" tabindex="0" role="region" aria-label="Zoomable wall photo" aria-describedby="wall-zoom-help" data-action="pointerdown->wall-zoom#pointerDown pointermove->wall-zoom#pointerMove pointerup@window->wall-zoom#pointerEnd pointercancel->wall-zoom#pointerEnd lostpointercapture->wall-zoom#pointerEnd keydown->wall-zoom#keydown" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
+    <div class="wall-zoom-content" data-wall-zoom-target="content">
+      <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
+      <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
+        <% @wall.holds.each do |hold| %>
+          <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
+            <title><%= hold.id %></title>
+            <polygon points="<%= hold.polygon_points %>" class="hold-polygon" vector-effect="non-scaling-stroke"></polygon>
+            <% x, y = hold.label_position %>
+            <text x="<%= x %>" y="<%= y %>" class="hold-label" text-anchor="middle" dominant-baseline="central"><%= hold.id.delete_prefix("H") %></text>
+          </g>
+        <% end %>
+      </svg>
+    </div>
+    <div class="wall-zoom-controls" role="group" aria-label="Wall zoom">
+      <button type="button" aria-label="Zoom out" data-wall-zoom-target="zoomOut" data-action="wall-zoom#zoomOut" disabled>−</button>
+      <span class="wall-zoom-level" data-wall-zoom-target="level">100%</span>
+      <button type="button" aria-label="Zoom in" data-wall-zoom-target="zoomIn" data-action="wall-zoom#zoomIn">+</button>
+      <button type="button" class="wall-zoom-reset" aria-label="Reset zoom to fit wall" data-action="wall-zoom#reset">Fit</button>
+    </div>
   </div>
+  <p id="wall-zoom-help" class="sr-only">Scroll or pinch to zoom. Drag to move around. With the wall focused, use plus and minus to zoom, arrow keys to pan, and zero to fit the wall.</p>
 
   <div class="drawer-backdrop" hidden data-wall-map-target="backdrop" data-action="click->wall-map#closeDrawers"></div>
 
@@ -37,10 +49,14 @@
     <div class="drawer-header">
       <div>
         <p class="drawer-eyebrow">Wall routes</p>
-        <h2 class="drawer-title">Boulders</h2>
+        <h2 class="drawer-title" data-wall-map-target="listTitle">Boulders</h2>
         <p class="drawer-subtitle" data-wall-map-target="listCount">Loading…</p>
       </div>
-      <button type="button" class="drawer-close" aria-label="Close boulders" data-action="wall-map#closeDrawers">×</button>
+      <button type="button" class="drawer-close" aria-label="Close routes" data-action="wall-map#closeDrawers">×</button>
+    </div>
+    <div class="route-type-picker" role="group" aria-label="Route list">
+      <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="typeButton" data-action="wall-map#changeType">Boulders</button>
+      <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="typeButton" data-action="wall-map#changeType">Circuits</button>
     </div>
     <div class="drawer-filters">
       <label class="drawer-field">
@@ -76,24 +92,27 @@
   </aside>
 
   <aside id="add-boulder-drawer" class="wall-drawer wall-drawer-right" aria-label="Add boulder" aria-hidden="true" inert data-wall-map-target="addDrawer">
-    <div class="drawer-header">
-      <div>
-        <p class="drawer-eyebrow">New route</p>
-        <h2 class="drawer-title">Add boulder</h2>
-        <p class="drawer-subtitle">Choose a role, then tap holds on the wall.</p>
+    <div class="drawer-header drawer-compose-header">
+      <div class="drawer-compose-top">
+        <button type="button" class="drawer-close" aria-label="Close add route" data-action="wall-map#closeDrawers">×</button>
       </div>
-      <button type="button" class="drawer-close" aria-label="Close add boulder" data-action="wall-map#closeDrawers">×</button>
+      <h2 class="sr-only">Choose a route type</h2>
+      <div class="drawer-compose-tabs" role="group" aria-label="Route type">
+        <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="composeTypeButton" data-action="wall-map#changeType">Boulder</button>
+        <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="composeTypeButton" data-action="wall-map#changeType">Circuit</button>
+      </div>
+      <p class="drawer-subtitle">Tap holds on the wall, or choose a special role first.</p>
     </div>
-    <form class="drawer-form" data-wall-map-target="form" data-action="submit->wall-map#saveBoulder">
+    <form class="drawer-form" data-wall-map-target="form" data-action="submit->wall-map#saveRoute">
       <label class="drawer-field">
-        <span>Boulder name</span>
+        <span data-wall-map-target="nameLabel">Boulder name</span>
         <input type="text" maxlength="80" required placeholder="Name this boulder" data-wall-map-target="nameInput">
       </label>
       <div class="grid grid-cols-2 gap-3">
         <label class="drawer-field">
-          <span>Grade</span>
+          <span data-wall-map-target="gradeLabel">Boulder grade</span>
           <select required data-wall-map-target="gradeInput">
-            <option value="">Choose grade</option>
+            <option value="" data-wall-map-target="gradePrompt">Choose boulder grade</option>
             <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
           </select>
         </label>
@@ -103,12 +122,20 @@
         </div>
       </div>
 
+      <label class="drawer-field">
+        <span>Feet</span>
+        <select data-wall-map-target="feetModeInput" data-action="change->wall-map#changeFeetMode" aria-describedby="feet-mode-hint">
+          <option value="set">Set feet</option>
+          <option value="open">Open feet</option>
+        </select>
+      </label>
+      <p id="feet-mode-hint" class="drawer-hint" aria-live="polite" data-wall-map-target="feetHint">Set feet: use the selected holds for feet. Add feet-only holds if needed.</p>
       <div class="drawer-role-picker" role="group" aria-label="Hold role">
-        <button type="button" class="role-button role-start is-active" aria-pressed="true" data-role="start" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Start <span data-wall-map-target="startCount">0</span></button>
+        <button type="button" class="role-button role-start" aria-pressed="false" data-role="start" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Start <span data-wall-map-target="startCount">0</span></button>
         <button type="button" class="role-button role-finish" aria-pressed="false" data-role="finish" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Finish <span data-wall-map-target="finishCount">0</span></button>
         <button type="button" class="role-button role-feet" aria-pressed="false" data-role="feet" data-wall-map-target="roleButton" data-action="wall-map#setRole"><span class="role-dot"></span>Feet only <span data-wall-map-target="feetCount">0</span></button>
       </div>
-      <p class="drawer-hint">At least one start hold is required. Finish and feet-only holds are optional. Tap a selected hold again to remove it.</p>
+      <p class="drawer-hint">With no role selected, taps add regular hand/foot holds. Select Start, Finish, or Feet only for those roles; tap the selected role to return to regular holds. At least one start hold is required. Tap a hold again to remove it.</p>
       <p class="drawer-error" role="alert" hidden data-wall-map-target="formError"></p>
       <div class="drawer-form-actions">
         <button type="button" class="drawer-secondary-button" data-action="wall-map#cancelDraft">Cancel</button>
@@ -116,4 +143,5 @@
       </div>
     </form>
   </aside>
+  <%= render "settings", wall: @wall, return_to: "show" if current_user&.admin_of?(@wall) %>
 </section>

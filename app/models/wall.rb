@@ -8,16 +8,17 @@ class Wall
   attr_reader :id, :name, :image_url, :map_path, :document, :holds
 
   def self.all
-    JSON.parse(Rails.root.join("config/walls.json").read).map { |entry| new(entry) }
+    settings = WallSetting.all.index_by(&:wall_id)
+    JSON.parse(Rails.root.join("config/walls.json").read).map { |entry| new(entry, settings[entry.fetch("id")]) }
   end
 
   def self.find(id)
     all.find { |wall| wall.id == id } || raise(NotFound, "Wall not found")
   end
 
-  def initialize(entry)
+  def initialize(entry, setting = nil)
     @id = entry.fetch("id")
-    @name = entry.fetch("name")
+    @name = setting&.name || entry.fetch("name")
     @image_url = entry.fetch("image")
     @map_path = Rails.root.join("data/walls", entry.fetch("map"))
     @document = JSON.parse(map_path.read)
@@ -35,6 +36,10 @@ class Wall
 
   def view_box
     "0 0 #{image_width} #{image_height}"
+  end
+
+  def admins
+    WallAdmin.includes(:user).where(wall_id: id).order(:id)
   end
 
   private
