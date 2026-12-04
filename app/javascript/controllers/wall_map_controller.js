@@ -14,7 +14,8 @@ export default class extends Controller {
     "form", "nameInput", "gradeInput", "formError", "saveButton",
     "roleButton", "startCount", "finishCount", "feetCount",
     "typeButton", "composeTypeButton", "listTitle", "feetModeInput", "feetHint",
-    "nameLabel", "gradeLabel", "gradePrompt"
+    "nameLabel", "gradeLabel", "drawerGrip", "gripLabel", "drawerClose",
+    "listGrip", "listGripLabel", "listClose", "listScroll"
   ]
 
   static values = { bouldersUrl: String, circuitsUrl: String, boulderGrades: Array, circuitGrades: Array }
@@ -25,6 +26,9 @@ export default class extends Controller {
     this.loadErrors = {}
     this.loadVersions = { boulder: 0, circuit: 0 }
     this.currentDrawer = null
+    this.addCollapsed = false
+    this.listCollapsed = false
+    this.drawerSwipeStart = null
     this.isComposing = false
     this.isSaving = false
     this.editingRouteId = null
@@ -33,7 +37,15 @@ export default class extends Controller {
     this.selectedHoldId = null
     this.draft = this.emptyDraft()
     this.onKeydown = (event) => { if (event.key === "Escape") this.closeDrawers() }
+    this.onResize = () => {
+      if (!this.isMobileDrawer()) {
+        if (this.addCollapsed) this.setAddCollapsed(false)
+        if (this.listCollapsed) this.setListCollapsed(false)
+      }
+      this.backdropTarget.hidden = this.currentDrawer !== "list" || this.isMobileDrawer()
+    }
     document.addEventListener("keydown", this.onKeydown)
+    window.addEventListener("resize", this.onResize)
     this.renderRoleButtons()
     this.renderType()
     this.loadRoutes()
@@ -41,6 +53,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("keydown", this.onKeydown)
+    window.removeEventListener("resize", this.onResize)
   }
 
   toggleOutlines() {
@@ -116,12 +129,11 @@ export default class extends Controller {
     this.nameLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " name"
     this.nameInputTarget.placeholder = "Name this " + this.routeType
     this.gradeLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " grade"
-    this.gradePromptTarget.textContent = "Choose " + this.routeType + " grade"
     const selectedGrade = this.gradeInputTarget.value
-    this.gradeInputTarget.replaceChildren(this.gradePromptTarget, ...this.grades.map((grade) => new Option(grade, grade)))
+    this.gradeInputTarget.replaceChildren(new Option("", ""), ...this.grades.map((grade) => new Option(grade, grade)))
     this.gradeInputTarget.value = this.grades.includes(selectedGrade) ? selectedGrade : ""
     const selectedFilter = this.gradeFilterTarget.value
-    this.gradeFilterTarget.replaceChildren(new Option("All grades", ""), ...this.grades.map((grade) => new Option(grade, grade)))
+    this.gradeFilterTarget.replaceChildren(new Option("", ""), ...this.grades.map((grade) => new Option(grade, grade)))
     this.gradeFilterTarget.value = this.grades.includes(selectedFilter) ? selectedFilter : ""
     this.typeButtonTargets.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.routeType === this.routeType))
@@ -145,16 +157,24 @@ export default class extends Controller {
 
   openList() {
     if (this.isSaving) return
-    if (this.currentDrawer === "list") return this.closeDrawers()
+    if (this.currentDrawer === "list") {
+      if (this.listCollapsed) this.setListCollapsed(false)
+      else this.closeDrawers()
+      return
+    }
     if (this.isComposing) this.discardDraft()
     this.showDrawer("list")
-    this.nameFilterTarget.focus()
+    if (!this.isMobileDrawer()) this.nameFilterTarget.focus()
     this.loadRoutes()
   }
 
   openAdd() {
     if (this.isSaving) return
-    if (this.currentDrawer === "add") return this.closeDrawers()
+    if (this.currentDrawer === "add") {
+      if (this.addCollapsed) this.setAddCollapsed(false)
+      else this.closeDrawers()
+      return
+    }
     if (!this.isComposing) {
       this.draft = this.emptyDraft()
       this.activeRole = null
@@ -166,7 +186,7 @@ export default class extends Controller {
       this.renderRoleButtons()
     }
     this.showDrawer("add")
-    this.nameInputTarget.focus()
+    if (!this.isMobileDrawer()) this.nameInputTarget.focus()
   }
 
   closeDrawers() {
@@ -174,19 +194,90 @@ export default class extends Controller {
   }
 
   showDrawer(name) {
+    if (name === "add") this.setAddCollapsed(false)
+    if (name === "list") this.setListCollapsed(false)
     this.currentDrawer = name
     if (name) this.dispatch("drawer-open")
     const listOpen = name === "list"
     const addOpen = name === "add"
     this.listDrawerTarget.classList.toggle("is-open", listOpen)
     this.addDrawerTarget.classList.toggle("is-open", addOpen)
+    this.element.classList.toggle("is-list-open", listOpen)
     this.listDrawerTarget.inert = !listOpen
     this.addDrawerTarget.inert = !addOpen
     this.listDrawerTarget.setAttribute("aria-hidden", String(!listOpen))
     this.addDrawerTarget.setAttribute("aria-hidden", String(!addOpen))
     this.listToggleTarget.setAttribute("aria-expanded", String(listOpen))
     this.addToggleTarget.setAttribute("aria-expanded", String(addOpen))
-    this.backdropTarget.hidden = !listOpen
+    this.backdropTarget.hidden = !listOpen || this.isMobileDrawer()
+  }
+
+  isMobileDrawer() {
+    return typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches
+  }
+
+  toggleAddCollapse() {
+    if (this.currentDrawer !== "add" || !this.isMobileDrawer()) return
+    this.setAddCollapsed(!this.addCollapsed)
+  }
+
+  setAddCollapsed(collapsed) {
+    this.addCollapsed = collapsed
+    this.addDrawerTarget.classList.toggle("is-collapsed", collapsed)
+    this.element.classList.toggle("is-add-collapsed", collapsed)
+    this.formTarget.inert = collapsed
+    this.drawerCloseTarget.inert = collapsed
+    this.drawerGripTarget.setAttribute("aria-expanded", String(!collapsed))
+    this.drawerGripTarget.setAttribute("aria-label", collapsed ? "Expand add route drawer" : "Collapse add route drawer")
+    this.gripLabelTarget.textContent = collapsed ? "Swipe up to edit route" : "Swipe down for more wall"
+    if (collapsed && this.addDrawerTarget.contains(document.activeElement)) document.activeElement.blur()
+  }
+
+  toggleListCollapse() {
+    if (this.currentDrawer !== "list" || !this.isMobileDrawer()) return
+    this.setListCollapsed(!this.listCollapsed)
+  }
+
+  setListCollapsed(collapsed) {
+    this.listCollapsed = collapsed
+    this.listDrawerTarget.classList.toggle("is-collapsed", collapsed)
+    this.element.classList.toggle("is-list-collapsed", collapsed)
+    this.listScrollTarget.inert = collapsed
+    this.listCloseTarget.inert = collapsed
+    this.listGripTarget.setAttribute("aria-expanded", String(!collapsed))
+    this.listGripTarget.setAttribute("aria-label", collapsed ? "Expand routes drawer" : "Collapse routes drawer")
+    this.listGripLabelTarget.textContent = collapsed ? "Swipe up to view routes" : "Swipe down for more wall"
+    if (collapsed && this.listDrawerTarget.contains(document.activeElement)) document.activeElement.blur()
+  }
+
+  startDrawerSwipe(event) {
+    if (!this.currentDrawer || !this.isMobileDrawer() || event.touches.length !== 1) return
+    const target = event.target
+    if (target.closest("button, input, select, textarea, a") && !target.closest(".drawer-grip")) return
+    const scrollArea = target.closest(".drawer-form, .drawer-list-scroll")
+    if (scrollArea && scrollArea.scrollTop > 0) return
+    this.drawerSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY }
+  }
+
+  endDrawerSwipe(event) {
+    if (!this.drawerSwipeStart || event.changedTouches.length !== 1) return
+    const dx = event.changedTouches[0].clientX - this.drawerSwipeStart.x
+    const dy = event.changedTouches[0].clientY - this.drawerSwipeStart.y
+    this.drawerSwipeStart = null
+    if (Math.abs(dy) < 70 || Math.abs(dy) <= Math.abs(dx)) return
+    const collapsed = dy > 0
+    if (this.currentDrawer === "add") {
+      if (collapsed === this.addCollapsed) return
+      this.setAddCollapsed(collapsed)
+    } else if (this.currentDrawer === "list") {
+      if (collapsed === this.listCollapsed) return
+      this.setListCollapsed(collapsed)
+    } else return
+    if (event.cancelable) event.preventDefault()
+  }
+
+  cancelDrawerSwipe() {
+    this.drawerSwipeStart = null
   }
 
   cancelDraft() {
@@ -335,7 +426,6 @@ export default class extends Controller {
     const button = document.createElement("button")
     button.type = "button"
     button.className = "route-card"
-    button.dataset.action = "wall-map#previewRoute"
     button.dataset.routeId = route.id
     button.setAttribute("aria-pressed", String(route.id === this.selectedRouteId))
 
@@ -346,7 +436,8 @@ export default class extends Controller {
     const grade = document.createElement("span")
     grade.className = "route-grade"
     grade.textContent = route.grade
-    heading.append(name, grade)
+    heading.append(name)
+    if (!route.editable) heading.append(grade)
 
     const detail = document.createElement("span")
     detail.className = "route-card-detail"
@@ -357,10 +448,18 @@ export default class extends Controller {
     holds.textContent = route.start_hold_ids.length + " start · " + (route.hand_foot_hold_ids || []).length + " hand/foot · " + route.finish_hold_ids.length + " finish · " + (route.feet_mode === "open" ? "Open feet" : "Set feet · " + route.feet_only_hold_ids.length + " feet only")
 
     button.append(heading, detail, holds)
-    if (!route.editable) return button
+    if (!route.editable) {
+      button.dataset.action = "wall-map#previewRoute"
+      return button
+    }
 
     const row = document.createElement("div")
     row.className = "route-card-row"
+    row.classList.toggle("is-selected", route.id === this.selectedRouteId)
+    row.dataset.action = "click->wall-map#previewRoute"
+    row.dataset.routeId = route.id
+    const actions = document.createElement("div")
+    actions.className = "route-card-actions"
     const edit = document.createElement("button")
     edit.type = "button"
     edit.className = "route-edit-button"
@@ -368,11 +467,13 @@ export default class extends Controller {
     edit.setAttribute("aria-label", "Edit " + route.name)
     edit.dataset.action = "wall-map#editRoute"
     edit.dataset.routeId = route.id
-    row.append(button, edit)
+    actions.append(grade, edit)
+    row.append(button, actions)
     return row
   }
 
   editRoute(event) {
+    event.stopPropagation?.()
     if (this.isSaving) return
     const route = this.routes.find((route) => route.id === Number(event.currentTarget.dataset.routeId))
     if (!route?.editable) return
@@ -393,7 +494,7 @@ export default class extends Controller {
     this.renderHolds()
     this.renderList()
     this.showDrawer("add")
-    this.nameInputTarget.focus()
+    if (!this.isMobileDrawer()) this.nameInputTarget.focus()
   }
 
   previewRoute(event) {

@@ -26,6 +26,8 @@ class WallAdminTest < ApplicationSystemTestCase
     assert_selector "h2", text: "Updated wall"
     visit wall_path("vw-spray")
     assert_selector "title", text: "Updated wall · Spray", visible: :all
-    assert_selector "button[aria-label='Edit wall']"
+    find(".wall-side-widget summary").click
+    find("button[aria-label='Edit wall']").click
+    assert_selector "#wall-settings-vw-spray.is-open"
   end
 end

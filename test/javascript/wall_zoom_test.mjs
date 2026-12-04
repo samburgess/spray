@@ -10,7 +10,7 @@ globalThis.ResizeObserver = class { observe() {} disconnect() {} }
 function setup() {
   const controller = new WallZoom()
   const captures = new Set()
-  controller.element = {
+  controller.stageTarget = {
     clientWidth: 800, clientHeight: 600, clientLeft: 0, clientTop: 0,
     classList: { toggle() {}, add() {}, remove() {} },
     addEventListener() {}, removeEventListener() {},
@@ -23,6 +23,7 @@ function setup() {
   controller.zoomInTarget = {}
   controller.zoomOutTarget = {}
   controller.levelTarget = {}
+  controller.dispatch = () => {}
   controller.connect()
   return controller
 }
@@ -77,7 +78,7 @@ test("pan and resize keep the image within the viewport", () => {
   c.y = 500
   c.render()
   assert.deepEqual([c.x, c.y], [-800, 0])
-  c.element.clientWidth = 400
+  c.stageTarget.clientWidth = 400
   c.render()
   assert.equal(c.x, -400)
 })

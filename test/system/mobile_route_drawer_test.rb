@@ -1,0 +1,96 @@
+require "application_system_test_case"
+
+class MobileRouteDrawerTest < ApplicationSystemTestCase
+  setup do
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
+      provider: "google_oauth2", uid: "mobile-drawer-user", info: { name: "Mobile Setter", email: "mobile@example.com" }
+    )
+    page.driver.browser.manage.window.resize_to(390, 844)
+    visit "/auth/google_oauth2/callback"
+    visit wall_path("vw-spray")
+  end
+
+  teardown do
+    OmniAuth.config.mock_auth[:google_oauth2] = nil
+    OmniAuth.config.test_mode = false
+  end
+
+  test "route type scrolls with the form and the add drawer can be tucked away" do
+    find("[data-wall-map-target='addToggle']").click
+    within "#add-route-form" do
+      assert_selector ".drawer-compose-tabs"
+      assert_no_text "Submitter"
+    end
+    assert_equal "", page.evaluate_script('document.querySelector("[data-wall-map-target=gradeInput]").selectedOptions[0].textContent')
+    click_button "Circuit", exact: true
+    assert_equal "", page.evaluate_script('document.querySelector("[data-wall-map-target=gradeInput]").selectedOptions[0].textContent')
+    click_button "Boulder", exact: true
+    assert_equal "auto", page.evaluate_script('getComputedStyle(document.querySelector("#add-route-form")).overflowY')
+    assert page.evaluate_script('document.querySelector(".drawer-compose-header").getBoundingClientRect().height <= 46')
+    assert_in_delta 0, page.evaluate_script('document.querySelector(".drawer-compose-top .drawer-grip").getBoundingClientRect().top - document.querySelector(".drawer-compose-top .drawer-close").getBoundingClientRect().top'), 7
+    assert page.evaluate_script('document.querySelector("#add-route-form").scrollHeight > document.querySelector("#add-route-form").clientHeight')
+    assert page.evaluate_script('document.querySelector("#add-route-form").scrollTop = 100; document.querySelector("#add-route-form").scrollTop > 0')
+
+    find(".drawer-compose-top .drawer-grip").click
+    assert_selector "#add-boulder-drawer.is-collapsed"
+    assert_selector "#add-route-form[inert]", visible: :all
+    assert_selector ".wall-canvas.is-add-collapsed"
+    sleep 0.3 # Wait for the drawer's slide transition before checking its visible handle.
+    assert_in_delta 44, page.evaluate_script('window.innerHeight - document.querySelector("#add-boulder-drawer").getBoundingClientRect().top'), 1
+
+    find(".drawer-compose-top .drawer-grip").click
+    assert_no_selector "#add-boulder-drawer.is-collapsed"
+    assert_selector "#add-route-form:not([inert])"
+  end
+
+  test "routes drawer scrolls as one sheet and shares its handle row with close" do
+    find("[data-wall-map-target='listToggle']").click
+    assert_selector "#boulders-drawer.is-open"
+    assert_equal "auto", page.evaluate_script('getComputedStyle(document.querySelector("#route-list-scroll")).overflowY')
+    assert_equal "", page.evaluate_script('document.querySelector("[data-wall-map-target=gradeFilter]").selectedOptions[0].textContent')
+    assert page.evaluate_script('document.querySelector(".drawer-list-header").getBoundingClientRect().height <= 46')
+    assert_in_delta 0, page.evaluate_script('document.querySelector(".drawer-list-header .drawer-grip").getBoundingClientRect().top - document.querySelector(".drawer-list-header .drawer-close").getBoundingClientRect().top'), 7
+    assert page.evaluate_script('document.querySelector("#route-list-scroll").scrollHeight > document.querySelector("#route-list-scroll").clientHeight')
+
+    find(".drawer-list-header .drawer-grip").click
+    assert_selector "#boulders-drawer.is-collapsed"
+    assert_selector "#route-list-scroll[inert]", visible: :all
+    sleep 0.3
+    assert_in_delta 44, page.evaluate_script('window.innerHeight - document.querySelector("#boulders-drawer").getBoundingClientRect().top'), 1
+
+    find(".drawer-list-header .drawer-grip").click
+    assert_no_selector "#boulders-drawer.is-collapsed"
+    assert_selector "#route-list-scroll:not([inert])"
+  end
+
+  test "wall tools expand to show zoom and outlines without a fit button" do
+    assert_selector ".wall-side-widget:not([open])"
+    find(".wall-side-widget summary").click
+    within ".wall-side-widget" do
+      assert_selector "button[aria-label='Zoom in']"
+      assert_selector "button[aria-label='Zoom out']"
+      assert_selector "button[data-action='wall-map#toggleOutlines']", text: "Hide outlines"
+      assert_no_selector "button[aria-label='Fit']"
+    end
+  end
+
+  test "editable route stacks grade over edit and the whole row previews" do
+    setter = User.find_by!(uid: "mobile-drawer-user")
+    Boulder.create!(wall_id: "vw-spray", user: setter, name: "My route", grade: "V3", submitter: setter.name, start_hold_ids: %w[H0001])
+    visit wall_path("vw-spray")
+    find("[data-wall-map-target='listToggle']").click
+    row = find(".route-card-row", text: "My route")
+    assert_operator page.evaluate_script('document.querySelector(".route-card-row .route-grade").getBoundingClientRect().top'), :<, page.evaluate_script('document.querySelector(".route-card-row .route-edit-button").getBoundingClientRect().top')
+    assert_equal "pointer", page.evaluate_script('getComputedStyle(document.querySelector(".route-card-row")).cursor')
+
+    row.find(".route-grade").click
+    assert_selector "[data-wall-map-target='selection']", text: "Selected boulder: My route", visible: :all
+    find("[data-wall-map-target='listToggle']").click
+    assert_selector ".route-card-row.is-selected", text: "My route"
+    row = find(".route-card-row", text: "My route")
+    assert_equal "rgb(41, 41, 47)", page.evaluate_script('getComputedStyle(document.querySelector(".route-card-row.is-selected")).backgroundColor')
+    row.find(".route-edit-button").click
+    assert_selector "#add-boulder-drawer.is-open"
+  end
+end
