@@ -1,17 +1,17 @@
-class Hold < ApplicationRecord
-  belongs_to :wall
+class Hold
+  attr_reader :id, :polygon
 
-  enum :review_state, { accepted: 0, uncertain: 1 }
-
-  validates :stable_key, presence: true, uniqueness: { scope: :wall_id }
-  validates :polygon, presence: true
-  validates :confidence, numericality: { in: 0..1 }
-
-  def polygon_points
-    polygon.map { |point| Array(point).map { |value| value.to_f.clamp(0, 1000) }.join(",") }.join(" ")
+  def initialize(data)
+    @id = data.fetch("id")
+    @polygon = data.fetch("polygon")
   end
 
-  def confidence_percent
-    (confidence.to_f * 100).round
+  # Keep every vertex and its original precision; SVG scales the image and map together.
+  def polygon_points
+    polygon.map { |point| point.join(",") }.join(" ")
+  end
+
+  def label_position
+    [ polygon.sum(&:first).fdiv(polygon.length), polygon.sum(&:last).fdiv(polygon.length) ]
   end
 end

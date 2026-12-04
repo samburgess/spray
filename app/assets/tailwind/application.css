@@ -5,69 +5,39 @@
 }
 
 @layer base {
-  ::selection {
-    background: rgb(190 242 100 / 0.9);
-    color: #0b0d0c;
-  }
-
-  button,
-  a,
-  input,
-  textarea {
-    -webkit-tap-highlight-color: transparent;
-  }
+  ::selection { background: #bef264; color: #0b0d0c; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #bef264; outline-offset: 4px; }
 }
 
-.hold-group {
+.map-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border: 1px solid #44403c;
+  border-radius: 8px;
+  font-size: 14px;
   cursor: pointer;
 }
-
-.hold-polygon {
-  stroke-width: 2.5;
-  transition: fill 160ms ease, stroke 160ms ease, stroke-width 160ms ease;
-}
-
-.hold-polygon.is-accepted {
-  fill: rgb(190 242 100 / 0.14);
-  stroke: rgb(190 242 100 / 0.92);
-}
-
-.hold-polygon.is-uncertain {
-  fill: rgb(252 211 77 / 0.22);
-  stroke: rgb(252 211 77 / 1);
-  stroke-dasharray: 7 5;
-}
-
+.map-button[aria-pressed="true"] { border-color: #bef264; color: #d9f99d; }
+.map-button:disabled { opacity: .35; cursor: default; }
+.wall-viewport { max-height: 78vh; overflow: auto; overscroll-behavior: contain; }
+.wall-stage { position: relative; width: 100%; }
+.wall-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hold-group { cursor: pointer; outline: none; }
+.hold-polygon { fill: rgb(190 242 100 / .05); stroke: #bef264; stroke-width: 1; }
 .hold-label {
+  display: none;
   fill: white;
   paint-order: stroke;
-  stroke: rgb(0 0 0 / 0.8);
-  stroke-width: 5px;
-  font-size: 18px;
+  stroke: rgb(0 0 0 / .85);
+  stroke-width: 6px;
+  font-size: 26px;
   font-weight: 700;
   pointer-events: none;
 }
-
+.show-labels .hold-label, .hold-group.is-selected .hold-label { display: block; }
+.hide-outlines .hold-polygon { stroke: transparent; fill: transparent; }
 .hold-group:hover .hold-polygon,
-.hold-group.is-selected .hold-polygon {
-  fill: rgb(255 255 255 / 0.28);
-  stroke: white;
-  stroke-width: 5;
-  stroke-dasharray: none;
-}
-
-.review-question.is-selected {
-  border-color: rgb(255 255 255 / 0.65);
-  background: rgb(255 255 255 / 0.1);
-}
-
-@media (max-width: 640px) {
-  .hold-label {
-    font-size: 25px;
-    stroke-width: 7px;
-  }
-
-  .hold-polygon {
-    stroke-width: 4;
-  }
-}
+.hold-group:focus-visible .hold-polygon,
+.hold-group.is-selected .hold-polygon { fill: rgb(255 255 255 / .25); stroke: white; stroke-width: 2.5; }
