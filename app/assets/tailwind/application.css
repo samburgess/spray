@@ -9,6 +9,7 @@
   body { background-image: radial-gradient(circle at 50% -15%, #222226 0, #0b0b0d 42rem); }
   ::selection { background: #e5e5e5; color: #0a0a0a; }
   button, a { -webkit-tap-highlight-color: transparent; }
+  input, select, textarea { font-size: 16px; }
   :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 4px; }
 }
 
@@ -181,7 +182,7 @@
   border-radius: 8px;
   background: #242429;
   color: #f5f5f5;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
 }
 .drawer-field input::placeholder { color: #82828c; }
