@@ -1,4 +1,4 @@
-<% content_for :title, "#{@wall.name} · Spraymap" %>
+<% content_for :title, "#{@wall.name} · Spray" %>
 
 <section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map" data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>">
   <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>

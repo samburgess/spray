@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <title><%= content_for(:title) || "Spraymap" %></title>
+    <title><%= content_for(:title) || "Spray" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Spraymap">
+    <meta name="application-name" content="Spray">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -26,7 +26,7 @@
       <div class="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <%= link_to root_path, class: "group flex items-center gap-3" do %>
           <span class="grid size-9 place-items-center rounded-lg border border-white/20 bg-white/10 font-black text-white transition-colors group-hover:bg-white/20">S</span>
-          <span><span class="block text-sm font-semibold tracking-wide">Spraymap</span><span class="block text-xs text-neutral-500">Wall library</span></span>
+          <span><span class="block text-sm font-semibold tracking-wide">Spray</span><span class="block text-xs text-neutral-500">Wall library</span></span>
         <% end %>
         <div class="flex items-center gap-2 sm:gap-4">
           <%= link_to "Walls", walls_path, class: "min-h-11 rounded-lg px-2 py-3 text-sm font-semibold text-neutral-300 hover:text-white" %>
