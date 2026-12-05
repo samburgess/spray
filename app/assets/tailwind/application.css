@@ -127,11 +127,12 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   border-bottom: 1px solid rgb(255 255 255 / .1);
 }
 .drawer-eyebrow { color: #a1a1aa; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.drawer-compose-header { display: block; }
+.drawer-list-header, .drawer-compose-header { display: none; }
 .drawer-compose-top { display: flex; justify-content: flex-end; }
 .drawer-grip { display: none; }
-.drawer-compose-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid #3b3b41; border-radius: 10px; }
-.drawer-compose-tabs button { min-height: 74px; padding: 12px 8px; color: #d4d4d8; font-size: 18px; font-weight: 650; cursor: pointer; }
+.drawer-compose-intro { display: flex; align-items: center; gap: 10px; }
+.drawer-compose-tabs { display: grid; min-width: 0; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid #3b3b41; border-radius: 10px; }
+.drawer-compose-tabs button { min-height: 44px; padding: 8px; color: #d4d4d8; font-size: 18px; font-weight: 650; cursor: pointer; }
 .drawer-compose-tabs button + button { border-left: 1px solid #3b3b41; }
 .drawer-compose-tabs button:hover:not(:disabled) { background: #29292f; }
 .drawer-compose-tabs button[aria-pressed="true"] { background: #e4e4e7; color: #111113; }
@@ -155,9 +156,10 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   cursor: pointer;
 }
 .drawer-close:hover { background: #34343a; color: #fff; }
-.route-type-picker { display: flex; gap: 8px; padding: 16px 24px 0; }
-.route-type-picker button { flex: 1; padding: 10px; border: 1px solid #3b3b41; border-radius: 8px; color: #a1a1aa; cursor: pointer; }
-.route-type-picker button[aria-pressed="true"] { background: #e4e4e7; border-color: #e4e4e7; color: #111113; font-weight: 700; }
+.route-type-picker { display: flex; align-items: center; gap: 10px; padding: 16px 24px 0; }
+.route-type-tabs { display: flex; min-width: 0; flex: 1; gap: 8px; }
+.route-type-tabs button { min-height: 44px; flex: 1; padding: 8px; border: 1px solid #3b3b41; border-radius: 8px; color: #a1a1aa; cursor: pointer; }
+.route-type-tabs button[aria-pressed="true"] { background: #e4e4e7; border-color: #e4e4e7; color: #111113; font-weight: 700; }
 .drawer-filters { display: grid; gap: 14px; padding: 20px 24px; border-bottom: 1px solid rgb(255 255 255 / .1); }
 .drawer-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #d4d4d8; font-size: 13px; font-weight: 600; }
 .drawer-field input,
@@ -274,13 +276,12 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .wall-drawer-left.is-open.is-collapsed { transform: translateY(calc(100% - 44px)); }
   .wall-drawer.wall-settings-drawer { top: 0; bottom: 0; height: auto; border-radius: 0; transform: translateX(100%); }
   .wall-drawer.wall-settings-drawer.is-open { transform: translateX(0); }
-  .drawer-header.drawer-list-header { min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
-  .drawer-list-heading { display: none; }
-  .drawer-list-header .drawer-close { width: 32px; height: 32px; }
+  .drawer-header.drawer-list-header { display: flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
+  .route-type-picker .drawer-close { width: 32px; height: 32px; }
   .wall-drawer-left.is-collapsed .drawer-close { display: none; }
-  .drawer-header.drawer-compose-header { padding: 0; }
+  .drawer-header.drawer-compose-header { display: block; padding: 0; }
   .drawer-compose-top { min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
-  .drawer-compose-top .drawer-close { width: 32px; height: 32px; }
+  .drawer-compose-intro .drawer-close { width: 32px; height: 32px; }
   .wall-drawer-right.is-collapsed .drawer-close { display: none; }
   .drawer-grip { display: flex; height: 44px; flex: 1; align-items: center; justify-content: center; touch-action: none; }
   .drawer-grip-bar { width: 38px; height: 5px; border-radius: 999px; background: #a1a1aa; }

@@ -63,17 +63,16 @@
       <button type="button" class="drawer-grip" aria-label="Collapse routes drawer" aria-expanded="true" aria-controls="route-list-scroll" data-wall-map-target="listGrip" data-action="wall-map#toggleListCollapse">
         <span class="drawer-grip-bar" aria-hidden="true"></span>
       </button>
-      <div class="drawer-list-heading">
-        <p class="drawer-eyebrow">Wall routes</p>
-        <h2 class="drawer-title" data-wall-map-target="listTitle">Boulders</h2>
-        <p class="drawer-subtitle" data-wall-map-target="listCount">Loading…</p>
-      </div>
-      <button type="button" class="drawer-close" aria-label="Close routes" data-wall-map-target="listClose" data-action="wall-map#closeDrawers">×</button>
     </div>
     <div id="route-list-scroll" class="drawer-list-scroll" data-wall-map-target="listScroll">
-      <div class="route-type-picker" role="group" aria-label="Route list">
-        <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="typeButton" data-action="wall-map#changeType">Boulders</button>
-        <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="typeButton" data-action="wall-map#changeType">Circuits</button>
+      <div class="route-type-picker">
+        <h2 class="sr-only" data-wall-map-target="listTitle">Boulders</h2>
+        <p class="sr-only" data-wall-map-target="listCount">Loading…</p>
+        <div class="route-type-tabs" role="group" aria-label="Route list">
+          <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="typeButton" data-action="wall-map#changeType">Boulders</button>
+          <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="typeButton" data-action="wall-map#changeType">Circuits</button>
+        </div>
+        <button type="button" class="drawer-close" aria-label="Close routes" data-wall-map-target="listClose" data-action="wall-map#closeDrawers">×</button>
       </div>
       <div class="drawer-filters">
         <label class="drawer-field">
@@ -115,7 +114,6 @@
         <button type="button" class="drawer-grip" aria-label="Collapse add route drawer" aria-expanded="true" aria-controls="add-route-form" data-wall-map-target="drawerGrip" data-action="wall-map#toggleAddCollapse">
           <span class="drawer-grip-bar" aria-hidden="true"></span>
         </button>
-        <button type="button" class="drawer-close" aria-label="Close add route" data-wall-map-target="drawerClose" data-action="wall-map#closeDrawers">×</button>
       </div>
     </div>
     <form id="add-route-form" class="drawer-form" data-wall-map-target="form" data-action="submit->wall-map#saveRoute">
@@ -125,6 +123,7 @@
           <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="composeTypeButton" data-action="wall-map#changeType">Boulder</button>
           <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="composeTypeButton" data-action="wall-map#changeType">Circuit</button>
         </div>
+        <button type="button" class="drawer-close" aria-label="Close add route" data-wall-map-target="drawerClose" data-action="wall-map#closeDrawers">×</button>
       </div>
       <label class="drawer-field">
         <span data-wall-map-target="nameLabel">Boulder name</span>
