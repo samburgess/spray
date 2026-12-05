@@ -6,32 +6,42 @@ const source = (await readFile(new URL("../../app/javascript/controllers/mobile_
   .replace('import { Controller } from "@hotwired/stimulus"', "class Controller {}")
 const MobileKeyboard = (await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`)).default
 
-test("mobile drawer tracks the visible viewport while a text field is focused", () => {
+test("keyboard resize moves the drawer without shrinking the wall", () => {
   const previousWindow = globalThis.window
   const previousDocument = globalThis.document
-  let inset
+  const styles = new Map()
   globalThis.window = {
+    innerWidth: 390,
     innerHeight: 800,
-    visualViewport: { height: 450, offsetTop: 20 },
+    visualViewport: { height: 800, offsetTop: 0 },
     matchMedia: () => ({ matches: true })
   }
   globalThis.document = {
     activeElement: { matches: () => true },
-    documentElement: { style: { setProperty: (_, value) => { inset = value } } }
+    documentElement: { style: { setProperty: (name, value) => styles.set(name, value) } }
   }
   try {
     const controller = new MobileKeyboard()
+    controller.screenWidth = window.innerWidth
+    controller.layoutHeight = window.innerHeight
+    controller.wallHeight = window.visualViewport.height
+    controller.setWallHeight()
+
+    window.innerHeight = 450
+    window.visualViewport.height = 430
+    window.visualViewport.offsetTop = 20
     controller.updateInset()
-    assert.equal(inset, "330px")
+    assert.equal(styles.get("--mobile-keyboard-inset"), "350px")
+    assert.equal(styles.get("--wall-viewport-height"), "800px")
 
     document.activeElement = { matches: () => false }
     controller.updateInset()
-    assert.equal(inset, "0px")
+    assert.equal(styles.get("--mobile-keyboard-inset"), "0px")
 
     document.activeElement = { matches: () => true }
     window.matchMedia = () => ({ matches: false })
     controller.updateInset()
-    assert.equal(inset, "0px")
+    assert.equal(styles.get("--mobile-keyboard-inset"), "0px")
   } finally {
     globalThis.window = previousWindow
     globalThis.document = previousDocument

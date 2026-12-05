@@ -2,6 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   connect() {
+    this.screenWidth = window.innerWidth
+    this.layoutHeight = window.innerHeight
+    this.wallHeight = window.visualViewport?.height || window.innerHeight
+    this.setWallHeight()
     this.onViewportChange = () => this.updateInset()
     this.onFocusChange = () => requestAnimationFrame(() => this.updateInset())
     window.visualViewport?.addEventListener("resize", this.onViewportChange)
@@ -19,12 +23,27 @@ export default class extends Controller {
     document.removeEventListener("focusin", this.onFocusChange)
     document.removeEventListener("focusout", this.onFocusChange)
     document.documentElement.style.removeProperty("--mobile-keyboard-inset")
+    document.documentElement.style.removeProperty("--wall-viewport-height")
+  }
+
+  setWallHeight() {
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      document.documentElement.style.setProperty("--wall-viewport-height", `${Math.round(this.wallHeight)}px`)
+    } else {
+      document.documentElement.style.removeProperty("--wall-viewport-height")
+    }
   }
 
   updateInset() {
+    if (window.innerWidth !== this.screenWidth) {
+      this.screenWidth = window.innerWidth
+      this.layoutHeight = window.innerHeight
+      this.wallHeight = window.visualViewport?.height || window.innerHeight
+      this.setWallHeight()
+    }
     const focusedField = document.activeElement?.matches("input:not([type='hidden']), textarea, select")
     const viewport = window.visualViewport
-    const obscured = viewport ? window.innerHeight - viewport.height - viewport.offsetTop : 0
+    const obscured = viewport ? this.layoutHeight - viewport.height - viewport.offsetTop : 0
     const inset = window.matchMedia("(max-width: 640px)").matches && focusedField && obscured > 100
       ? Math.round(obscured)
       : 0
