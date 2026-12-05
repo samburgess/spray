@@ -13,10 +13,12 @@
   :focus-visible { outline: 2px solid #f5f5f5; outline-offset: 4px; }
 }
 
-.wall-canvas { display: grid; place-items: center; min-height: calc(var(--wall-viewport-height, 100svh) - 180px); }
+.account-shortcut { position: fixed; top: 16px; left: 16px; z-index: 35; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(255 255 255 / .2); border-radius: 10px; background: rgb(23 23 27 / .94); color: #f5f5f5; box-shadow: 0 12px 35px rgb(0 0 0 / .35); }
+.account-shortcut:hover { border-color: rgb(255 255 255 / .45); background: #303036; }
+.wall-canvas { display: grid; place-items: center; min-height: calc(var(--wall-viewport-height, 100svh) - 104px); }
 .wall-stage {
   position: relative;
-  width: min(calc(100% - 32px), calc((var(--wall-viewport-height, 100svh) - 180px) * var(--wall-ratio)));
+  width: min(calc(100% - 32px), calc((var(--wall-viewport-height, 100svh) - 104px) * var(--wall-ratio)));
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / .12);
   border-radius: 12px;
@@ -35,8 +37,9 @@
 button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-saving)::before { content: ""; margin-right: 8px; }
 @keyframes loading-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loading-spinner, button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-saving)::before { animation-duration: 1.8s; } }
-.wall-side-widget { position: fixed; top: 96px; right: 16px; z-index: 35; color: #f5f5f5; }
-.wall-side-widget summary { display: flex; width: 62px; min-height: 40px; align-items: center; justify-content: center; gap: 5px; margin-left: auto; border: 1px solid rgb(255 255 255 / .2); border-radius: 10px; background: rgb(23 23 27 / .94); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; list-style: none; }
+.wall-side-widget { position: fixed; top: 16px; right: 16px; z-index: 35; color: #f5f5f5; }
+.wall-side-widget summary { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; margin-left: auto; border: 1px solid rgb(255 255 255 / .2); border-radius: 10px; background: rgb(23 23 27 / .94); box-shadow: 0 12px 35px rgb(0 0 0 / .35); cursor: pointer; list-style: none; }
+.wall-side-widget summary:hover { border-color: rgb(255 255 255 / .45); background: #303036; }
 .wall-side-widget summary::-webkit-details-marker { display: none; }
 .wall-side-widget-panel { position: absolute; top: 0; right: calc(100% + 6px); display: grid; width: 140px; gap: 6px; padding: 8px; border: 1px solid rgb(255 255 255 / .2); border-radius: 10px; background: rgb(23 23 27 / .96); box-shadow: 0 12px 35px rgb(0 0 0 / .35); }
 .wall-zoom-controls { display: flex; gap: 6px; }
@@ -231,7 +234,8 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 }
 
 @media (max-width: 640px) {
-  .wall-side-widget { top: 82px; right: 12px; }
+  .account-shortcut { top: 12px; left: 12px; }
+  .wall-side-widget { top: 12px; right: 12px; }
   .drawer-trigger { top: auto; bottom: 16px; transform: none; }
   .drawer-trigger-left { left: 16px; }
   .drawer-trigger-right { right: 16px; }

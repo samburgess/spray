@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const MAX_ZOOM = 6
 
 export default class extends Controller {
-  static targets = ["stage", "content", "zoomIn", "zoomOut", "level"]
+  static targets = ["stage", "content", "zoomIn", "zoomOut"]
 
   connect() {
     this.scale = 1
@@ -130,7 +130,6 @@ export default class extends Controller {
     this.stageTarget.classList.toggle("is-zoomed", this.scale > 1)
     this.zoomInTarget.disabled = this.scale >= MAX_ZOOM
     this.zoomOutTarget.disabled = this.scale <= 1
-    this.levelTarget.textContent = `${Math.round(this.scale * 100)}%`
     this.dispatch("change")
   }
 }

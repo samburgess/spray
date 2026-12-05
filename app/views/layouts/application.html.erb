@@ -22,25 +22,12 @@
   </head>
 
   <body class="min-h-screen bg-[#0b0b0d] text-neutral-100 antialiased" data-controller="mobile-keyboard">
-    <header class="border-b border-white/10 bg-[#111113]/90 backdrop-blur-xl">
-      <div class="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <%= link_to root_path, class: "group flex items-center gap-3" do %>
-          <span class="grid size-9 place-items-center rounded-lg border border-white/20 bg-white/10 font-black text-white transition-colors group-hover:bg-white/20">S</span>
-          <span><span class="block text-sm font-semibold tracking-wide">Spray</span><span class="block text-xs text-neutral-500">Wall library</span></span>
-        <% end %>
-        <div class="flex items-center gap-2 sm:gap-4">
-          <%= link_to "Walls", walls_path, class: "min-h-11 rounded-lg px-2 py-3 text-sm font-semibold text-neutral-300 hover:text-white" %>
-          <% if current_user %>
-            <%= link_to current_user.name, user_path(current_user), class: "hidden max-w-36 truncate text-sm text-neutral-400 hover:text-white sm:block" %>
-            <%= link_to "Profile", user_path(current_user), class: "min-h-11 rounded-lg px-2 py-3 text-sm font-semibold text-neutral-300 hover:text-white sm:hidden" %>
-            <% if current_user.admin? %><span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">Admin</span><% end %>
-            <%= button_to "Sign out", logout_path, method: :delete, class: "min-h-11 rounded-lg border border-white/15 px-3 text-sm font-semibold text-neutral-200 hover:bg-white/10" %>
-          <% else %>
-            <%= link_to "Sign in", login_path, class: "inline-flex min-h-11 items-center rounded-lg border border-white/15 px-3 text-sm font-semibold text-neutral-200 hover:bg-white/10" %>
-          <% end %>
-        </div>
-      </div>
-    </header>
+    <%= link_to(current_user ? user_path(current_user) : login_path, class: "account-shortcut", aria: { label: current_user ? "Your profile" : "Sign in with Google" }) do %>
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="7.5" r="3.5" />
+        <path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20" />
+      </svg>
+    <% end %>
 
     <% if notice.present? || alert.present? %>
       <div class="mx-auto max-w-[1500px] px-4 pt-4 sm:px-6 lg:px-8">
@@ -48,7 +35,7 @@
       </div>
     <% end %>
 
-    <main class="mx-auto w-full max-w-[1500px] px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+    <main class="mx-auto w-full max-w-[1500px] px-4 pb-6 pt-20 sm:px-6 lg:px-8">
       <%= yield %>
     </main>
   </body>
