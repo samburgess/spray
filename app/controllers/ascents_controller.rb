@@ -4,15 +4,14 @@ class AscentsController < ApplicationController
 
   def create
     unless current_user
-      return redirect_to login_path(return_to: detail_path), alert: "Sign in to log an ascent."
+      return render json: { errors: [ "Sign in to log an ascent." ] }, status: :unauthorized
     end
 
     @ascent = @route.ascents.new(ascent_params.merge(user: current_user))
     if @ascent.save
-      redirect_to detail_path, notice: "Ascent logged."
+      render json: { grade: @route.average_grade, ascent_count: @route.ascents.size }, status: :created
     else
-      @ascents = @route.ascents.reject(&:new_record?).sort_by(&:created_at).reverse
-      render "routes/show", status: :unprocessable_entity
+      render json: { errors: @ascent.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
@@ -26,10 +25,6 @@ class AscentsController < ApplicationController
 
   def ascent_params
     params.fetch(:ascent, {}).permit(:notes, :suggested_grade)
-  end
-
-  def detail_path
-    @route.is_a?(Boulder) ? wall_boulder_path(@wall.id, @route) : wall_circuit_path(@wall.id, @route)
   end
 
   def not_found

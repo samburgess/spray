@@ -16,7 +16,9 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
         ascent: { notes: "  Fun moves  ", suggested_grade: "V4" }
       }
     end
-    assert_redirected_to wall_boulder_path("vw-spray", @boulder)
+    assert_response :created
+    assert_equal "V3", response.parsed_body["grade"]
+    assert_equal 1, response.parsed_body["ascent_count"]
     ascent = Ascent.last
     assert_equal @user, ascent.user
     assert_equal @boulder, ascent.route
@@ -27,6 +29,7 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "The Line"
     assert_select "article", text: /Fun moves/
+    assert_select "main form", count: 0
 
     get user_url(@user)
     assert_response :success
@@ -35,7 +38,7 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
 
   test "allows an ascent without notes or a suggested grade" do
     post wall_circuit_ascents_url("vw-spray", @circuit), params: { ascent: {} }
-    assert_redirected_to wall_circuit_path("vw-spray", @circuit)
+    assert_response :created
     assert_nil Ascent.last.notes
     assert_nil Ascent.last.suggested_grade
     assert_equal "5.10a", @circuit.average_grade
@@ -46,7 +49,7 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
       post wall_circuit_ascents_url("vw-spray", @circuit), params: { ascent: { suggested_grade: "V4" } }
     end
     assert_response :unprocessable_entity
-    assert_select "p", text: /Suggested grade/
+    assert_includes response.parsed_body["errors"].join(" "), "Suggested grade"
   end
 
   test "requires sign in to log an ascent" do
@@ -54,7 +57,7 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference -> { Ascent.count } do
       post wall_boulder_ascents_url("vw-spray", @boulder), params: { ascent: { suggested_grade: "V4" } }
     end
-    assert_response :redirect
+    assert_response :unauthorized
   end
 
   test "route API reports averaged grade and preserves the listing grade" do
@@ -65,5 +68,7 @@ class AscentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "V2", route["initial_grade"]
     assert_equal 1, route["ascent_count"]
     assert_equal wall_boulder_path("vw-spray", @boulder), route["detail_url"]
+    assert_equal wall_boulder_ascents_path("vw-spray", @boulder), route["ascents_url"]
+    assert_equal true, route["can_log_ascent"]
   end
 end

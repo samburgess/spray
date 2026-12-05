@@ -433,11 +433,11 @@ export default class extends Controller {
     heading.className = "route-card-heading"
     const name = document.createElement("strong")
     name.textContent = route.name
+    name.title = route.name
     const grade = document.createElement("span")
     grade.className = "route-grade"
     grade.textContent = route.grade
-    heading.append(name)
-    if (!route.editable) heading.append(grade)
+    heading.append(name, grade)
 
     const detail = document.createElement("span")
     detail.className = "route-card-detail"
@@ -445,10 +445,13 @@ export default class extends Controller {
 
     const holds = document.createElement("span")
     holds.className = "route-card-holds"
-    holds.textContent = route.start_hold_ids.length + " start · " + (route.hand_foot_hold_ids || []).length + " hand/foot · " + route.finish_hold_ids.length + " finish · " + (route.feet_mode === "open" ? "Open feet" : "Set feet · " + route.feet_only_hold_ids.length + " feet only")
+    const holdCount = route.start_hold_ids.length + (route.hand_foot_hold_ids || []).length + route.finish_hold_ids.length
+    holds.textContent = holdCount + " " + (holdCount === 1 ? "hold" : "holds")
 
     button.append(heading, detail, holds)
 
+    const entry = document.createElement("div")
+    entry.className = "route-card-entry"
     const row = document.createElement("div")
     row.className = "route-card-row"
     row.classList.toggle("is-selected", route.id === this.selectedRouteId)
@@ -458,25 +461,118 @@ export default class extends Controller {
     actions.className = "route-card-actions"
     const info = document.createElement("a")
     info.href = route.detail_url
-    info.className = "route-edit-button"
-    info.textContent = "Info"
-    info.setAttribute("aria-label", "Info for " + route.name)
+    info.className = "route-icon-button"
+    info.textContent = "i"
+    info.setAttribute("aria-label", "Ascent info for " + route.name)
+    info.title = "Ascent info"
     info.addEventListener("click", (event) => event.stopPropagation())
-    actions.append(info)
-    if (!route.editable) {
-      row.append(button, actions)
-      return row
+    const tick = route.can_log_ascent ? document.createElement("button") : document.createElement("a")
+    if (route.can_log_ascent) {
+      tick.type = "button"
+      tick.dataset.action = "wall-map#toggleAscent"
+      tick.setAttribute("aria-expanded", "false")
+      tick.setAttribute("aria-controls", "ascent-form-" + this.routeType + "-" + route.id)
+    } else {
+      tick.href = route.login_url
+      tick.addEventListener("click", (event) => event.stopPropagation())
     }
-    const edit = document.createElement("button")
-    edit.type = "button"
-    edit.className = "route-edit-button"
-    edit.textContent = "Edit"
-    edit.setAttribute("aria-label", "Edit " + route.name)
-    edit.dataset.action = "wall-map#editRoute"
-    edit.dataset.routeId = route.id
-    actions.append(grade, edit)
+    tick.className = "route-icon-button"
+    tick.textContent = "✓"
+    tick.setAttribute("aria-label", (route.can_log_ascent ? "Log ascent of " : "Sign in to log ascent of ") + route.name)
+    tick.title = "Log ascent"
+    actions.append(info, tick)
+    if (route.editable) {
+      const edit = document.createElement("button")
+      edit.type = "button"
+      edit.className = "route-edit-button"
+      edit.textContent = "Edit"
+      edit.setAttribute("aria-label", "Edit " + route.name)
+      edit.dataset.action = "wall-map#editRoute"
+      edit.dataset.routeId = route.id
+      actions.append(edit)
+    }
     row.append(button, actions)
-    return row
+    entry.append(row)
+    if (route.can_log_ascent) entry.append(this.ascentForm(route))
+    return entry
+  }
+
+  ascentForm(route) {
+    const form = document.createElement("form")
+    form.className = "route-ascent-form"
+    form.id = "ascent-form-" + this.routeType + "-" + route.id
+    form.action = route.ascents_url
+    form.dataset.routeId = route.id
+    form.dataset.action = "submit->wall-map#logAscent"
+    form.hidden = true
+
+    const notesLabel = document.createElement("label")
+    notesLabel.textContent = "Notes (optional)"
+    const notes = document.createElement("textarea")
+    notes.name = "notes"
+    notes.rows = 3
+    notes.maxLength = 2000
+    notesLabel.append(notes)
+
+    const gradeLabel = document.createElement("label")
+    gradeLabel.textContent = "Suggested grade (optional)"
+    const grade = document.createElement("select")
+    grade.name = "suggested_grade"
+    grade.replaceChildren(new Option("No suggestion", ""), ...this.grades.map((value) => new Option(value, value)))
+    gradeLabel.append(grade)
+
+    const error = document.createElement("p")
+    error.className = "route-ascent-error"
+    error.setAttribute("role", "alert")
+    error.hidden = true
+    const submit = document.createElement("button")
+    submit.type = "submit"
+    submit.textContent = "Log ascent"
+    form.append(notesLabel, gradeLabel, error, submit)
+    return form
+  }
+
+  toggleAscent(event) {
+    event.stopPropagation()
+    const tick = event.currentTarget
+    const form = tick.closest(".route-card-entry").querySelector(".route-ascent-form")
+    form.hidden = !form.hidden
+    tick.setAttribute("aria-expanded", String(!form.hidden))
+    if (!form.hidden && !this.isMobileDrawer()) form.querySelector("textarea").focus()
+  }
+
+  async logAscent(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const submit = form.querySelector('button[type="submit"]')
+    const error = form.querySelector(".route-ascent-error")
+    if (submit.disabled) return
+    submit.disabled = true
+    error.hidden = true
+    const routeId = Number(form.dataset.routeId)
+    const route = this.routes.find((item) => item.id === routeId)
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": token },
+        body: JSON.stringify({ ascent: {
+          notes: form.elements.namedItem("notes").value,
+          suggested_grade: form.elements.namedItem("suggested_grade").value
+        } })
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.errors?.join(" ") || "Could not log ascent.")
+      route.grade = result.grade
+      route.ascent_count = result.ascent_count
+      this.renderList()
+      this.selectionTarget.textContent = "Ascent logged: " + route.name
+    } catch (failure) {
+      error.textContent = failure.message
+      error.hidden = false
+    } finally {
+      submit.disabled = false
+    }
   }
 
   editRoute(event) {

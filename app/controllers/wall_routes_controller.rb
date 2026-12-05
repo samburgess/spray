@@ -45,7 +45,10 @@ class WallRoutesController < ApplicationController
 
   def route_payload(route)
     detail_url = route.is_a?(Boulder) ? wall_boulder_path(@wall.id, route) : wall_circuit_path(@wall.id, route)
-    route.payload.merge("editable" => editable_route?(route), "detail_url" => detail_url)
+    ascents_url = route.is_a?(Boulder) ? wall_boulder_ascents_path(@wall.id, route) : wall_circuit_ascents_path(@wall.id, route)
+    route.payload.merge("editable" => editable_route?(route), "detail_url" => detail_url,
+      "ascents_url" => ascents_url, "login_url" => login_path(return_to: wall_path(@wall.id)),
+      "can_log_ascent" => current_user.present?)
   end
 
   def set_wall
