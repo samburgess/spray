@@ -22,7 +22,7 @@ class SessionsController < ApplicationController
     destination = session[:return_to] || walls_path
     reset_session
     session[:user_id] = user.id
-    redirect_to destination, notice: "Signed in as #{user.name}."
+    redirect_to destination
   end
 
   def failure
@@ -31,6 +31,6 @@ class SessionsController < ApplicationController
 
   def destroy
     reset_session
-    redirect_to walls_path, notice: "Signed out."
+    redirect_to walls_path
   end
 end

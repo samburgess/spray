@@ -24,7 +24,6 @@ test("swiping down minimizes the add drawer and swiping up restores the draft", 
     controller.formTarget = { inert: false }
     controller.drawerCloseTarget = { inert: false }
     controller.drawerGripTarget = { setAttribute(name, value) { this[name] = value } }
-    controller.gripLabelTarget = { textContent: "" }
     const target = { closest: () => null }
     const swipe = (startY, endY) => {
       controller.startDrawerSwipe({ target, touches: [{ clientX: 20, clientY: startY }] })
@@ -61,7 +60,6 @@ test("the routes drawer can collapse and expand without losing its list", () => 
     controller.listScrollTarget = { inert: false }
     controller.listCloseTarget = { inert: false }
     controller.listGripTarget = { setAttribute(name, value) { this[name] = value } }
-    controller.listGripLabelTarget = { textContent: "" }
     const target = { closest: () => null }
     const swipe = (startY, endY) => {
       controller.startDrawerSwipe({ target, touches: [{ clientX: 20, clientY: startY }] })

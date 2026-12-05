@@ -28,7 +28,7 @@
           <%= hidden_field_tag :return_to, return_to %>
           <%= form.label :email, "Google account email", class: "drawer-field" do %>
             <span>Google account email</span>
-            <%= form.email_field :email, required: true, autocomplete: "email", placeholder: "person@example.com" %>
+            <%= form.email_field :email, required: true, autocomplete: "email" %>
           <% end %>
           <%= form.button "Add wall admin", class: "drawer-primary-button px-4" %>
         <% end %>

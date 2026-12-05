@@ -13,9 +13,9 @@ export default class extends Controller {
     "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
     "form", "nameInput", "gradeInput", "formError", "saveButton", "saveLabel",
     "roleButton", "startCount", "finishCount", "feetCount",
-    "typeButton", "composeTypeButton", "listTitle", "feetModeInput", "feetHint",
-    "nameLabel", "gradeLabel", "drawerGrip", "gripLabel", "drawerClose",
-    "listGrip", "listGripLabel", "listClose", "listScroll"
+    "typeButton", "composeTypeButton", "listTitle", "feetModeInput",
+    "nameLabel", "gradeLabel", "drawerGrip", "drawerClose",
+    "listGrip", "listClose", "listScroll"
   ]
 
   static values = { bouldersUrl: String, circuitsUrl: String, boulderGrades: Array, circuitGrades: Array }
@@ -122,12 +122,10 @@ export default class extends Controller {
     const title = this.routeType === "circuit" ? "Circuits" : "Boulders"
     this.listTitleTarget.textContent = title
     this.listDrawerTarget.setAttribute("aria-label", title)
-    this.nameFilterTarget.placeholder = "Search " + title.toLowerCase()
     const action = this.editingRouteId ? "Edit " : "Add "
     this.addDrawerTarget.setAttribute("aria-label", action + this.routeType)
     this.saveLabelTarget.textContent = this.editingRouteId ? "Save changes" : "Save " + this.routeType
     this.nameLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " name"
-    this.nameInputTarget.placeholder = "Name this " + this.routeType
     this.gradeLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " grade"
     const selectedGrade = this.gradeInputTarget.value
     this.gradeInputTarget.replaceChildren(new Option("", ""), ...this.grades.map((grade) => new Option(grade, grade)))
@@ -229,7 +227,6 @@ export default class extends Controller {
     this.drawerCloseTarget.inert = collapsed
     this.drawerGripTarget.setAttribute("aria-expanded", String(!collapsed))
     this.drawerGripTarget.setAttribute("aria-label", collapsed ? "Expand add route drawer" : "Collapse add route drawer")
-    this.gripLabelTarget.textContent = collapsed ? "Swipe up to edit route" : "Swipe down for more wall"
     if (collapsed && this.addDrawerTarget.contains(document.activeElement)) document.activeElement.blur()
   }
 
@@ -246,7 +243,6 @@ export default class extends Controller {
     this.listCloseTarget.inert = collapsed
     this.listGripTarget.setAttribute("aria-expanded", String(!collapsed))
     this.listGripTarget.setAttribute("aria-label", collapsed ? "Expand routes drawer" : "Collapse routes drawer")
-    this.listGripLabelTarget.textContent = collapsed ? "Swipe up to view routes" : "Swipe down for more wall"
     if (collapsed && this.listDrawerTarget.contains(document.activeElement)) document.activeElement.blur()
   }
 
@@ -343,9 +339,6 @@ export default class extends Controller {
     this.composeTypeButtonTargets.forEach((button) => { button.disabled = this.isSaving || Boolean(this.editingRouteId) })
     this.feetModeInputTarget.disabled = this.isSaving
     this.feetModeInputTarget.value = this.draft.feet_mode
-    this.feetHintTarget.textContent = this.draft.feet_mode === "open"
-      ? "Open feet: use any hold for feet. Feet-only holds cannot be assigned."
-      : "Set feet: use the selected holds for feet. Add feet-only holds if needed."
     this.startCountTarget.textContent = this.draft.start_hold_ids.length
     this.finishCountTarget.textContent = this.draft.finish_hold_ids.length
     this.feetCountTarget.textContent = this.draft.feet_only_hold_ids.length
