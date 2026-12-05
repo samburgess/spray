@@ -27,7 +27,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to wall_path("vw-spray")
     follow_redirect!
-    assert_select "button", text: "Sign out"
+    assert_select "a[aria-label='Your profile'][href=?]", user_path(User.find_by!(uid: "google-user-123"))
     assert_select "button[aria-controls='add-boulder-drawer']"
     assert_no_match(/Signed in as/, response.body)
   end

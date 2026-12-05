@@ -35,7 +35,14 @@
     </div>
   </div>
   <details class="wall-side-widget">
-    <summary><span class="sr-only">Wall tools, zoom </span><span data-wall-zoom-target="level">100%</span><span aria-hidden="true">▾</span></summary>
+    <summary aria-label="Open wall tools">
+      <svg viewBox="0 0 48 48" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 12h20l6 5v10H7z" />
+        <path d="M33 19h7v6h-7M40 20.5h4v3h-4" />
+        <path d="M15 27h12l-2 5h-7zM19 32h8l2 12H17z" />
+        <path d="M10 16h11M10 21h7" />
+      </svg>
+    </summary>
     <div class="wall-side-widget-panel">
       <div class="wall-zoom-controls" role="group" aria-label="Wall zoom">
         <button type="button" aria-label="Zoom out" data-wall-zoom-target="zoomOut" data-action="wall-zoom#zoomOut" disabled>−</button>

@@ -7,7 +7,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", "Walls · Spray"
     assert_select "meta[name='application-name'][content='Spray']"
-    assert_select "header", text: /Spray/
+    assert_select "header", count: 0
+    assert_select "a[aria-label='Sign in with Google'][href=?]", login_path
     assert_select "h1", "Walls"
     assert_select "p", text: "Your walls", count: 0
     assert_select "p", text: /Choose a wall/, count: 0
@@ -29,6 +30,7 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[placeholder]", count: 0
     assert_select "a[aria-label='Sign in to add route']"
     assert_select "button[data-action='wall-map#toggleOutlines'][aria-pressed='true']", text: "Hide outlines"
+    assert_select ".wall-side-widget summary[aria-label='Open wall tools'] svg"
     assert_select "[data-wall-map-circuits-url-value=?]", wall_circuits_path("vw-spray")
     assert_select "button[data-route-type='circuit']", "Circuits"
     assert_select "[data-wall-map-target='composeTypeButton']", count: 2

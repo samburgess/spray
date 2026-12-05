@@ -1,5 +1,11 @@
 <% content_for :title, "#{@user.name} · Spray" %>
 <div class="mx-auto max-w-3xl">
+  <div class="mb-8 flex items-center justify-between gap-4">
+    <%= link_to "← Walls", walls_path, class: "text-sm font-semibold text-neutral-300 hover:text-white" %>
+    <% if current_user == @user %>
+      <%= button_to "Sign out", logout_path, method: :delete, class: "rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold text-neutral-200 hover:bg-white/10" %>
+    <% end %>
+  </div>
   <h1 class="text-3xl font-semibold"><%= @user.name %></h1>
   <p class="mt-2 text-neutral-400"><%= @ascents.size %> <%= "ascent".pluralize(@ascents.size) %> logged</p>
   <h2 class="mt-10 text-xl font-semibold">Ascents</h2>

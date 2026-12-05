@@ -16,7 +16,7 @@ class WallAdminsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as_google(uid: "site-admin", email: "admin@example.com", name: "Sam")
 
     get walls_url
-    assert_select "header span", text: "Admin"
+    assert_select "a[aria-label='Your profile'][href=?]", user_path(User.find_by!(uid: "site-admin"))
     assert_select "form[action=?]", wall_wall_admins_path("vw-spray")
     assert_select "button[data-action='wall-settings#open']", text: "Edit"
 
