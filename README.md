@@ -46,3 +46,12 @@ bin/rails test
 bin/rails zeitwerk:check
 bin/rubocop
 ```
+
+## Deploy
+
+GitHub Actions runs CI on pull requests and pushes to `main`. After all CI jobs
+pass on `main`, the deploy job runs `flyctl deploy` for
+`spray-wall-parser-samburgess`. Its app-scoped Fly token is stored in the
+repository Actions secret `FLY_API_TOKEN` and must be rotated before expiry.
+Deploys use one Machine because the production SQLite database lives on its
+attached Fly volume.
