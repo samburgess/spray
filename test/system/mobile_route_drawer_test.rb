@@ -66,19 +66,16 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     assert_selector "#route-list-scroll:not([inert])"
   end
 
-  test "wall tools expand to show zoom and outlines without a fit button" do
+  test "wall tools hide zoom buttons while pinch zoom fills a portrait viewport" do
     initial_stage = page.evaluate_script('document.querySelector(".wall-stage").getBoundingClientRect().toJSON()')
     assert_selector ".wall-side-widget:not([open])"
     find(".wall-side-widget summary").click
     within ".wall-side-widget" do
-      assert_selector "button[aria-label='Zoom in']"
-      assert_selector "button[aria-label='Zoom out']"
+      assert_no_selector ".wall-zoom-controls", visible: true
       assert_selector "button[data-action='wall-map#toggleOutlines']", text: "Hide outlines"
       assert_no_selector "button[aria-label='Fit']"
-      find("button[aria-label='Zoom in']").click
-      find("button[aria-label='Zoom in']").click
-      find("button[aria-label='Zoom in']").click
     end
+    page.execute_script("window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('.wall-canvas'), 'wall-zoom').zoomAt(3)")
     zoomed_stage = page.evaluate_script('document.querySelector(".wall-stage").getBoundingClientRect().toJSON()')
     assert_in_delta initial_stage["top"], zoomed_stage["top"], 1
     assert_operator zoomed_stage["height"], :>, initial_stage["height"]
