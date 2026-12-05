@@ -235,7 +235,9 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 
 @media (max-width: 640px) {
   .wall-page-main { padding-inline: 0; }
+  .wall-canvas { place-items: start center; }
   .wall-stage { width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 104px) * var(--wall-ratio))); }
+  .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 104px); }
   .account-shortcut { top: 12px; left: 12px; }
   .wall-side-widget { top: 12px; right: 12px; }
   .drawer-trigger { top: auto; bottom: 16px; transform: none; }
@@ -285,9 +287,11 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
     width: min(100vw, calc((var(--wall-viewport-height, 100svh) * .46 - 82px) * var(--wall-ratio)));
     transform: translateX(-50%);
   }
+  .wall-canvas.is-composing .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) * .46 - 82px); }
   .wall-canvas.is-composing.is-add-collapsed .wall-stage {
     width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
   }
+  .wall-canvas.is-composing.is-add-collapsed .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 146px); }
   .wall-canvas.is-list-open .wall-stage {
     position: fixed;
     top: 82px;
@@ -295,9 +299,11 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
     width: min(100vw, calc((var(--wall-viewport-height, 100svh) * .36 - 82px) * var(--wall-ratio)));
     transform: translateX(-50%);
   }
+  .wall-canvas.is-list-open .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) * .36 - 82px); }
   .wall-canvas.is-list-open.is-list-collapsed .wall-stage {
     width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
   }
+  .wall-canvas.is-list-open.is-list-collapsed .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 146px); }
   .drawer-header { padding: 20px; }
   .drawer-filters,
   .drawer-form { padding: 18px 20px; }

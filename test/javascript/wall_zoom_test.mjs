@@ -6,12 +6,14 @@ const source = (await readFile(new URL("../../app/javascript/controllers/wall_zo
   .replace('import { Controller } from "@hotwired/stimulus"', 'class Controller {}')
 const { default: WallZoom } = await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`)
 globalThis.ResizeObserver = class { observe() {} disconnect() {} }
+globalThis.window = { matchMedia: () => ({ matches: false }) }
 
 function setup() {
   const controller = new WallZoom()
   const captures = new Set()
   controller.stageTarget = {
     clientWidth: 800, clientHeight: 600, clientLeft: 0, clientTop: 0,
+    style: {},
     classList: { toggle() {}, add() {}, remove() {} },
     addEventListener() {}, removeEventListener() {},
     getBoundingClientRect: () => ({ left: 0, top: 0 }),
@@ -19,7 +21,7 @@ function setup() {
     hasPointerCapture: (id) => captures.has(id),
     releasePointerCapture: (id) => captures.delete(id)
   }
-  controller.contentTarget = { style: {} }
+  controller.contentTarget = { style: {}, offsetWidth: 800, offsetHeight: 600 }
   controller.zoomInTarget = {}
   controller.zoomOutTarget = {}
   controller.levelTarget = {}
@@ -79,8 +81,33 @@ test("pan and resize keep the image within the viewport", () => {
   c.render()
   assert.deepEqual([c.x, c.y], [-800, 0])
   c.stageTarget.clientWidth = 400
+  c.contentTarget.offsetWidth = 400
   c.render()
   assert.equal(c.x, -400)
+})
+
+test("mobile zoom grows the viewport downward and keeps the photo covering it", () => {
+  window.matchMedia = () => ({ matches: true })
+  const c = setup()
+  c.stageTarget.clientWidth = 390
+  c.stageTarget.maxHeight = Infinity
+  Object.defineProperty(c.stageTarget, "clientHeight", {
+    get() { return this.style.height ? Math.min(parseFloat(this.style.height), this.maxHeight) : 293 }
+  })
+  c.contentTarget.offsetWidth = 390
+  c.contentTarget.offsetHeight = 293
+  c.zoomAt(2)
+  assert.equal(c.stageTarget.style.height, "586px")
+  assert.equal(c.y, 0)
+
+  // CSS caps the portrait viewport at the available screen height.
+  c.stageTarget.maxHeight = 500
+  c.zoomAt(3)
+  assert.equal(c.stageTarget.style.height, "879px")
+  assert.ok(c.y <= 0 && c.y >= 500 - 879)
+  c.reset()
+  assert.equal(c.stageTarget.style.height, "")
+  window.matchMedia = () => ({ matches: false })
 })
 
 test("cancelled gestures clear pointers and do not turn into selections", () => {

@@ -27,6 +27,7 @@ export default class extends Controller {
     this.stageTarget.addEventListener("click", this.onClick, true)
     this.resizeObserver = new ResizeObserver(() => this.render())
     this.resizeObserver.observe(this.stageTarget)
+    this.resizeObserver.observe(this.contentTarget)
     this.render()
   }
 
@@ -124,8 +125,10 @@ export default class extends Controller {
   }
 
   render() {
-    this.x = Math.min(0, Math.max(this.stageTarget.clientWidth * (1 - this.scale), this.x))
-    this.y = Math.min(0, Math.max(this.stageTarget.clientHeight * (1 - this.scale), this.y))
+    const mobile = window.matchMedia("(max-width: 640px)").matches
+    this.stageTarget.style.height = mobile && this.scale > 1 ? `${this.contentTarget.offsetHeight * this.scale}px` : ""
+    this.x = Math.min(0, Math.max(this.stageTarget.clientWidth - this.contentTarget.offsetWidth * this.scale, this.x))
+    this.y = Math.min(0, Math.max(this.stageTarget.clientHeight - this.contentTarget.offsetHeight * this.scale, this.y))
     this.contentTarget.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.scale})`
     this.stageTarget.classList.toggle("is-zoomed", this.scale > 1)
     this.zoomInTarget.disabled = this.scale >= MAX_ZOOM
