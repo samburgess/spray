@@ -239,9 +239,9 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .drawer-trigger-right { right: 16px; }
   .wall-drawer-right {
     top: auto;
-    bottom: var(--mobile-keyboard-inset, 0px);
+    bottom: 0;
     width: 100%;
-    height: min(calc(var(--wall-viewport-height, 100svh) * .54), calc(var(--wall-viewport-height, 100svh) - var(--mobile-keyboard-inset, 0px)));
+    height: calc(var(--wall-viewport-height, 100svh) * .54);
     border-top: 1px solid rgb(255 255 255 / .18);
     border-left: 0;
     border-radius: 18px 18px 0 0;
@@ -251,9 +251,9 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .wall-drawer-right.is-open.is-collapsed { transform: translateY(calc(100% - 44px)); }
   .wall-drawer-left {
     top: auto;
-    bottom: var(--mobile-keyboard-inset, 0px);
+    bottom: 0;
     width: 100%;
-    height: min(calc(var(--wall-viewport-height, 100svh) * .64), calc(var(--wall-viewport-height, 100svh) - var(--mobile-keyboard-inset, 0px)));
+    height: calc(var(--wall-viewport-height, 100svh) * .64);
     border-top: 1px solid rgb(255 255 255 / .18);
     border-right: 0;
     border-radius: 18px 18px 0 0;
@@ -261,7 +261,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   }
   .wall-drawer-left.is-open { transform: translateY(0); }
   .wall-drawer-left.is-open.is-collapsed { transform: translateY(calc(100% - 44px)); }
-  .wall-drawer.wall-settings-drawer { top: 0; bottom: var(--mobile-keyboard-inset, 0px); height: auto; border-radius: 0; transform: translateX(100%); }
+  .wall-drawer.wall-settings-drawer { top: 0; bottom: 0; height: auto; border-radius: 0; transform: translateX(100%); }
   .wall-drawer.wall-settings-drawer.is-open { transform: translateX(0); }
   .drawer-header.drawer-list-header { min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
   .drawer-list-heading { display: none; }
@@ -297,6 +297,8 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .drawer-header { padding: 20px; }
   .drawer-filters,
   .drawer-form { padding: 18px 20px; }
+  .drawer-form { padding-bottom: calc(18px + var(--mobile-keyboard-inset, 0px)); }
+  .drawer-list-scroll { padding-bottom: var(--mobile-keyboard-inset, 0px); }
 }
 
 .route-card-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid rgb(255 255 255 / .08); cursor: pointer; }

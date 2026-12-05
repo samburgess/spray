@@ -48,5 +48,19 @@ export default class extends Controller {
       ? Math.round(obscured)
       : 0
     document.documentElement.style.setProperty("--mobile-keyboard-inset", `${inset}px`)
+    if (inset) this.scrollFocusedFieldIntoView(document.activeElement, viewport)
+  }
+
+  scrollFocusedFieldIntoView(field, viewport) {
+    const scrollArea = field.closest?.(".drawer-form, .drawer-list-scroll")
+    if (!scrollArea) return
+    const rect = field.getBoundingClientRect()
+    const visibleTop = viewport.offsetTop + 12
+    const visibleBottom = viewport.offsetTop + viewport.height - 12
+    if (rect.bottom > visibleBottom) {
+      scrollArea.scrollTop += rect.bottom - visibleBottom
+    } else if (rect.top < visibleTop) {
+      scrollArea.scrollTop -= visibleTop - rect.top
+    }
   }
 }

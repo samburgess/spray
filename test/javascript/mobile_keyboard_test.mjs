@@ -6,7 +6,7 @@ const source = (await readFile(new URL("../../app/javascript/controllers/mobile_
   .replace('import { Controller } from "@hotwired/stimulus"', "class Controller {}")
 const MobileKeyboard = (await import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`)).default
 
-test("keyboard resize moves the drawer without shrinking the wall", () => {
+test("keyboard resize preserves the wall height and measures covered space", () => {
   const previousWindow = globalThis.window
   const previousDocument = globalThis.document
   const styles = new Map()
@@ -46,4 +46,19 @@ test("keyboard resize moves the drawer without shrinking the wall", () => {
     globalThis.window = previousWindow
     globalThis.document = previousDocument
   }
+})
+
+test("focused drawer field scrolls just above the keyboard", () => {
+  const controller = new MobileKeyboard()
+  const scrollArea = { scrollTop: 0 }
+  const field = {
+    closest: () => scrollArea,
+    getBoundingClientRect: () => ({ top: 590, bottom: 630 })
+  }
+  controller.scrollFocusedFieldIntoView(field, { offsetTop: 20, height: 430 })
+  assert.equal(scrollArea.scrollTop, 192)
+
+  field.getBoundingClientRect = () => ({ top: 0, bottom: 40 })
+  controller.scrollFocusedFieldIntoView(field, { offsetTop: 20, height: 430 })
+  assert.equal(scrollArea.scrollTop, 160)
 })
