@@ -67,6 +67,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
   end
 
   test "wall tools expand to show zoom and outlines without a fit button" do
+    initial_stage = page.evaluate_script('document.querySelector(".wall-stage").getBoundingClientRect().toJSON()')
     assert_selector ".wall-side-widget:not([open])"
     find(".wall-side-widget summary").click
     within ".wall-side-widget" do
@@ -74,7 +75,15 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
       assert_selector "button[aria-label='Zoom out']"
       assert_selector "button[data-action='wall-map#toggleOutlines']", text: "Hide outlines"
       assert_no_selector "button[aria-label='Fit']"
+      find("button[aria-label='Zoom in']").click
+      find("button[aria-label='Zoom in']").click
+      find("button[aria-label='Zoom in']").click
     end
+    zoomed_stage = page.evaluate_script('document.querySelector(".wall-stage").getBoundingClientRect().toJSON()')
+    assert_in_delta initial_stage["top"], zoomed_stage["top"], 1
+    assert_operator zoomed_stage["height"], :>, initial_stage["height"]
+    assert_operator zoomed_stage["height"], :>, zoomed_stage["width"]
+    assert_operator zoomed_stage["bottom"], :<=, page.evaluate_script("window.innerHeight")
   end
 
   test "route shows grade by name, hold count, and inline ascent form" do
