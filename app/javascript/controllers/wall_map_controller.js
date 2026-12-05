@@ -154,6 +154,7 @@ export default class extends Controller {
   }
 
   openList() {
+    if (this.element.classList.contains("is-polygon-editing")) return
     if (this.isSaving) return
     if (this.currentDrawer === "list") {
       if (this.listCollapsed) this.setListCollapsed(false)
@@ -167,6 +168,7 @@ export default class extends Controller {
   }
 
   openAdd() {
+    if (this.element.classList.contains("is-polygon-editing")) return
     if (this.isSaving) return
     if (this.currentDrawer === "add") {
       if (this.addCollapsed) this.setAddCollapsed(false)
@@ -306,6 +308,7 @@ export default class extends Controller {
   }
 
   select(event) {
+    if (this.element.classList.contains("is-polygon-editing")) return
     event.preventDefault()
     if (this.isSaving) return
     const key = event.currentTarget.dataset.holdKey
@@ -327,6 +330,11 @@ export default class extends Controller {
 
     this.selectionTarget.textContent = "Hold " + key
     this.renderHolds()
+  }
+
+  preparePolygonEditing() {
+    if (this.isComposing) this.discardDraft()
+    this.closeDrawers()
   }
 
   renderRoleButtons() {

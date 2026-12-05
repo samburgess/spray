@@ -29,7 +29,7 @@ Existing boulders remain visible after this update and default to set feet. Earl
 
 ## Wall administration
 
-Wall admins can rename their wall and download its reviewed hold JSON from the Edit drawer. After an admin signs in once, grant access with `WALL_ID=vw-spray EMAIL=person@example.com bin/rails wall_admins:grant`. Use `wall_admins:revoke` with the same variables to remove access. Admin assignments and renamed wall settings live in the app database, so each installation manages its own.
+Wall admins can rename their wall, edit hold polygons, and download the current hold JSON. On the wall page, open Wall tools, choose **Edit wall**, then **Edit polygons**. After an admin signs in once, grant access with `WALL_ID=vw-spray EMAIL=person@example.com bin/rails wall_admins:grant`. Use `wall_admins:revoke` with the same variables to remove access. Admin assignments and renamed wall settings live in the app database, so each installation manages its own.
 
 For a deployed instance, the production SQLite database must be on persistent storage. The Fly configuration mounts a volume at /rails/storage; create a volume named data before the first deployment. Run a single app Machine when using this SQLite file, since Fly volumes are local to their Machine.
 
@@ -37,7 +37,7 @@ For a deployed instance, the production SQLite database must be on persistent st
 
 `config/walls.json` lists the walls. Each entry names an image in `public/walls/` and its matching map in `data/walls/`. The map uses the image's original pixel coordinates: `[x, y]`, origin at the top left. Polygon vertices are rendered directly in the image's SVG viewBox, so their detail is preserved.
 
-To add a wall, place the photo and JSON in those directories and add a catalog entry. The app checks IDs, dimensions, vertices, count, and image presence when loading each wall. The JSON download is the exact reviewed source file.
+To add a wall, place the photo and JSON in those directories and add a catalog entry. The app checks IDs, dimensions, vertices, count, and image presence when loading each wall. The JSON download includes any saved polygon edits.
 
 ## Verify
 

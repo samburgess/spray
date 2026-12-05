@@ -13,7 +13,8 @@ class WallsController < ApplicationController
     wall = Wall.find(params[:id])
     return head :forbidden unless current_user&.admin_of?(wall)
 
-    send_data wall.map_path.binread, type: "application/json", disposition: "attachment", filename: "#{wall.id}.json"
+    data = wall.edited_map? ? JSON.pretty_generate(wall.document) + "\n" : wall.map_path.binread
+    send_data data, type: "application/json", disposition: "attachment", filename: "#{wall.id}.json"
   end
 
   def update

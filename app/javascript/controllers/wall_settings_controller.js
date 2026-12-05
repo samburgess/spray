@@ -13,6 +13,7 @@ export default class extends Controller {
   }
 
   open() {
+    if (this.element.classList.contains("is-polygon-editing")) return
     if (this.toggleTarget.getAttribute("aria-expanded") === "true") return this.close()
     this.dispatch("open")
     this.drawerTarget.classList.add("is-open")

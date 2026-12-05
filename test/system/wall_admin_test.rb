@@ -30,4 +30,41 @@ class WallAdminTest < ApplicationSystemTestCase
     find("button[aria-label='Edit wall']").click
     assert_selector "#wall-settings-vw-spray.is-open"
   end
+
+  test "admin edits a hold polygon from wall settings" do
+    original = Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
+    visit wall_path("vw-spray")
+    find(".wall-side-widget summary").click
+    find("button[aria-label='Edit wall']").click
+    click_button "Edit polygons"
+    assert_selector ".is-polygon-editing"
+    assert_no_selector "#wall-settings-vw-spray.is-open"
+
+    find("[data-hold-key='H0125']").send_keys(:enter)
+    assert_selector ".vertex-handle", minimum: 3
+    first(".vertex-handle").send_keys(:right)
+    moved_by_keyboard = all(".vertex-handle").last["cx"].to_f
+    page.driver.browser.action.move_to(all(".vertex-handle").last.native).click_and_hold.move_by(12, 0).release.perform
+    assert_operator all(".vertex-handle").last["cx"].to_f, :>, moved_by_keyboard
+    radius_at_fit = all(".vertex-handle").last["r"].to_f
+    find("[data-wall-zoom-target='zoomIn']").click
+    assert_operator all(".vertex-handle").last["r"].to_f, :<, radius_at_fit
+    moved_after_zoom = all(".vertex-handle").last["cx"].to_f
+    page.driver.browser.action.move_to(all(".vertex-handle").last.native).click_and_hold.move_by(12, 0).release.perform
+    assert_operator all(".vertex-handle").last["cx"].to_f, :>, moved_after_zoom
+    assert_button "Save polygon", disabled: false
+    click_button "Save polygon"
+
+    assert_no_selector ".is-polygon-editing"
+    saved = Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
+    assert_equal original[0][0] + 1, saved[0][0]
+    assert_operator saved.last[0], :>, original.last[0]
+
+    find("button[aria-label='Edit wall']").click
+    click_button "Edit polygons"
+    find("[data-hold-key='H0125']").send_keys(:enter)
+    first(".vertex-handle").send_keys(:right)
+    click_button "Cancel"
+    assert_equal saved, Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
+  end
 end

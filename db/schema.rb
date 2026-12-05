@@ -76,6 +76,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
     t.index ["wall_id", "user_id"], name: "index_wall_admins_on_wall_id_and_user_id", unique: true
   end
 
+  create_table "wall_hold_edits", force: :cascade do |t|
+    t.string "wall_id", null: false
+    t.string "hold_id", null: false
+    t.json "polygon", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["wall_id", "hold_id"], name: "index_wall_hold_edits_on_wall_id_and_hold_id", unique: true
+  end
+
   create_table "wall_settings", force: :cascade do |t|
     t.string "wall_id", null: false
     t.string "name", limit: 80, null: false

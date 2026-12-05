@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   resources :users, only: :show
 
   resources :walls, only: %i[index show update] do
+    resources :holds, controller: :wall_holds, only: :update, defaults: { format: :json }
     resources :wall_admins, only: %i[create destroy]
     get "map", on: :member, defaults: { format: :json }
     resources :boulders, only: %i[index show create update]
