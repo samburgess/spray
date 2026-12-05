@@ -33,6 +33,7 @@ test("keyboard resize preserves the wall height and measures covered space", () 
     controller.updateInset()
     assert.equal(styles.get("--mobile-keyboard-inset"), "350px")
     assert.equal(styles.get("--wall-viewport-height"), "800px")
+    assert.ok(controller.focusScrollTimer)
 
     document.activeElement = { matches: () => false }
     controller.updateInset()

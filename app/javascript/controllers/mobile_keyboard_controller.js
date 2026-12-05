@@ -17,6 +17,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.focusScrollTimer)
     window.visualViewport?.removeEventListener("resize", this.onViewportChange)
     window.visualViewport?.removeEventListener("scroll", this.onViewportChange)
     window.removeEventListener("resize", this.onViewportChange)
@@ -48,7 +49,12 @@ export default class extends Controller {
       ? Math.round(obscured)
       : 0
     document.documentElement.style.setProperty("--mobile-keyboard-inset", `${inset}px`)
-    if (inset) this.scrollFocusedFieldIntoView(document.activeElement, viewport)
+    clearTimeout(this.focusScrollTimer)
+    if (inset) this.focusScrollTimer = setTimeout(() => {
+      if (document.activeElement?.matches("input:not([type='hidden']), textarea, select")) {
+        this.scrollFocusedFieldIntoView(document.activeElement, window.visualViewport)
+      }
+    }, 220)
   }
 
   scrollFocusedFieldIntoView(field, viewport) {
