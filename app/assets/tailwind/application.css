@@ -234,6 +234,8 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 }
 
 @media (max-width: 640px) {
+  .wall-page-main { padding-inline: 0; }
+  .wall-stage { width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 104px) * var(--wall-ratio))); }
   .account-shortcut { top: 12px; left: 12px; }
   .wall-side-widget { top: 12px; right: 12px; }
   .drawer-trigger { top: auto; bottom: 16px; transform: none; }
@@ -280,21 +282,21 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
     position: fixed;
     top: 82px;
     left: 50%;
-    width: min(calc(100vw - 32px), calc((var(--wall-viewport-height, 100svh) * .46 - 100px) * var(--wall-ratio)));
+    width: min(100vw, calc((var(--wall-viewport-height, 100svh) * .46 - 82px) * var(--wall-ratio)));
     transform: translateX(-50%);
   }
   .wall-canvas.is-composing.is-add-collapsed .wall-stage {
-    width: min(calc(100vw - 32px), calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
+    width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
   }
   .wall-canvas.is-list-open .wall-stage {
     position: fixed;
     top: 82px;
     left: 50%;
-    width: min(calc(100vw - 32px), calc((var(--wall-viewport-height, 100svh) * .36 - 100px) * var(--wall-ratio)));
+    width: min(100vw, calc((var(--wall-viewport-height, 100svh) * .36 - 82px) * var(--wall-ratio)));
     transform: translateX(-50%);
   }
   .wall-canvas.is-list-open.is-list-collapsed .wall-stage {
-    width: min(calc(100vw - 32px), calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
+    width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 146px) * var(--wall-ratio)));
   }
   .drawer-header { padding: 20px; }
   .drawer-filters,

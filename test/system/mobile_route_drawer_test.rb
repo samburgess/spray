@@ -17,6 +17,8 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
   end
 
   test "route type scrolls with the form and the add drawer can be tucked away" do
+    assert_equal "0px", page.evaluate_script('getComputedStyle(document.querySelector(".wall-page-main")).paddingLeft')
+    assert_in_delta page.evaluate_script("window.innerWidth"), page.evaluate_script('document.querySelector(".wall-stage").getBoundingClientRect().width'), 1
     find("[data-wall-map-target='addToggle']").click
     within "#add-route-form" do
       assert_selector ".drawer-compose-tabs"
