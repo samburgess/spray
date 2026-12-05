@@ -238,6 +238,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .wall-canvas { place-items: start center; }
   .wall-stage { width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 104px) * var(--wall-ratio))); }
   .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 104px); }
+  .wall-zoom-controls { display: none; }
   .account-shortcut { top: 12px; left: 12px; }
   .wall-side-widget { top: 12px; right: 12px; }
   .drawer-trigger { top: auto; bottom: 16px; transform: none; }
