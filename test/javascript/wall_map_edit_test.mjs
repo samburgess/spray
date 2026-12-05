@@ -27,7 +27,7 @@ test("clicking the selected route clears its preview", () => {
 
 test("editing loads existing boulder roles into a separate draft", () => {
   const route = {
-    id: 5, editable: true, name: "Original", grade: "V2", feet_mode: "set",
+    id: 5, editable: true, name: "Original", initial_grade: "V2", feet_mode: "set",
     start_hold_ids: ["H0001"], hand_foot_hold_ids: ["H0002"], finish_hold_ids: ["H0003"], feet_only_hold_ids: []
   }
   const controller = new WallMap()

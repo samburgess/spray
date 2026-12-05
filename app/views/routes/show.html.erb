@@ -1,0 +1,51 @@
+<% content_for :title, "#{@route.name} · Spray" %>
+<div class="mx-auto max-w-3xl space-y-8">
+  <nav class="text-sm text-neutral-400"><%= link_to @wall.name, wall_path(@wall.id), class: "hover:text-white" %> / <%= @route.is_a?(Boulder) ? "Boulder" : "Circuit" %></nav>
+  <div class="rounded-2xl border border-white/10 bg-[#18181b] p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-semibold text-white"><%= @route.name %></h1>
+        <p class="mt-2 text-sm text-neutral-400">Listed by <%= @route.user ? link_to(@route.user.name, user_path(@route.user), class: "text-neutral-200 hover:underline") : @route.submitter %></p>
+      </div>
+      <span class="rounded-lg border border-white/20 px-3 py-2 text-lg font-bold"><%= @route.average_grade %></span>
+    </div>
+    <p class="mt-5 text-sm text-neutral-400">Grade averaged from the original <%= @route.grade %> listing and <%= @ascents.count { |ascent| ascent.suggested_grade.present? } %> ascent suggestions. <%= @ascents.size %> <%= "ascent".pluralize(@ascents.size) %> logged.</p>
+  </div>
+
+  <% if current_user %>
+    <section class="rounded-2xl border border-white/10 bg-[#18181b] p-6 sm:p-8">
+      <h2 class="text-xl font-semibold">Log an ascent</h2>
+      <%= form_with url: (@route.is_a?(Boulder) ? wall_boulder_ascents_path(@wall.id, @route) : wall_circuit_ascents_path(@wall.id, @route)), scope: :ascent, class: "mt-5 space-y-4" do |form| %>
+        <% if @ascent&.errors&.any? %><p class="text-sm text-red-300"><%= @ascent.errors.full_messages.to_sentence %></p><% end %>
+        <div>
+          <%= form.label :notes, "Notes (optional)", class: "block text-sm font-medium" %>
+          <%= form.text_area :notes, value: @ascent&.notes, rows: 4, maxlength: 2000, class: "mt-2 w-full rounded-lg border border-white/20 bg-[#111113] p-3 text-white" %>
+        </div>
+        <div>
+          <%= form.label :suggested_grade, "Suggested grade (optional)", class: "block text-sm font-medium" %>
+          <%= form.select :suggested_grade, options_for_select([["No suggestion", ""]] + @route.class.const_get(:GRADES).map { |grade| [grade, grade] }, @ascent&.suggested_grade), {}, class: "mt-2 w-full rounded-lg border border-white/20 bg-[#111113] p-3 text-white" %>
+        </div>
+        <%= form.button "Log ascent", class: "min-h-11 rounded-lg bg-white px-5 py-2 font-semibold text-black" %>
+      <% end %>
+    </section>
+  <% else %>
+    <p><%= link_to "Sign in to log an ascent", login_path(return_to: request.path), class: "text-white underline" %></p>
+  <% end %>
+
+  <section>
+    <h2 class="text-xl font-semibold">Ascents</h2>
+    <% if @ascents.empty? %><p class="mt-4 text-neutral-400">No ascents yet.</p><% end %>
+    <div class="mt-4 space-y-3">
+      <% @ascents.each do |ascent| %>
+        <article class="rounded-xl border border-white/10 bg-[#18181b] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <%= link_to ascent.user.name, user_path(ascent.user), class: "font-semibold text-white hover:underline" %>
+            <time class="text-neutral-400"><%= ascent.created_at.to_date.to_fs(:long) %></time>
+          </div>
+          <% if ascent.suggested_grade.present? %><p class="mt-2 text-sm text-neutral-300">Suggested <%= ascent.suggested_grade %></p><% end %>
+          <% if ascent.notes.present? %><p class="mt-3 whitespace-pre-wrap text-sm text-neutral-200"><%= ascent.notes %></p><% end %>
+        </article>
+      <% end %>
+    </div>
+  </section>
+</div>
