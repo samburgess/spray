@@ -22,6 +22,16 @@
   </head>
 
   <body class="min-h-screen bg-[#0b0b0d] text-neutral-100 antialiased" data-controller="mobile-keyboard">
+    <%= link_to root_path, class: "home-shortcut", aria: { label: "All walls" } do %>
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 3.5h16l-2 17H6z" />
+        <circle cx="8.5" cy="8" r="1" />
+        <circle cx="15.5" cy="7" r="1" />
+        <circle cx="12" cy="13" r="1" />
+        <circle cx="8.5" cy="17" r="1" />
+        <circle cx="16" cy="17" r="1" />
+      </svg>
+    <% end %>
     <%= link_to(current_user ? user_path(current_user) : login_path, class: "account-shortcut", aria: { label: current_user ? "Your profile" : "Sign in with Google" }) do %>
       <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="7.5" r="3.5" />
