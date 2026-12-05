@@ -20,6 +20,12 @@
       <p class="mb-3 text-sm font-semibold text-white">Wall data</p>
       <%= link_to "Download JSON", map_wall_path(wall.id), class: "inline-flex min-h-11 items-center rounded-lg border border-white/20 px-4 text-sm font-semibold text-neutral-200 hover:bg-white/10", data: { turbo: false } %>
     </div>
+    <% if return_to == "show" %>
+      <div class="border-t border-white/10 pt-5">
+        <p class="mb-3 text-sm font-semibold text-white">Hold polygons</p>
+        <button type="button" class="drawer-secondary-button w-full px-4" data-action="wall-polygons#start">Edit polygons</button>
+      </div>
+    <% end %>
     <% if current_user.admin? %>
       <div class="border-t border-white/10 pt-5">
         <h3 class="mb-2 text-sm font-semibold text-white">Wall admins</h3>

@@ -1,6 +1,6 @@
 require "json"
 
-# The catalog and reviewed JSON files are the only source of wall data.
+# Saved hold edits are applied over each wall's reviewed JSON map.
 class Wall
   class NotFound < StandardError; end
   class InvalidMap < StandardError; end
@@ -23,6 +23,14 @@ class Wall
     @map_path = Rails.root.join("data/walls", entry.fetch("map"))
     @document = JSON.parse(map_path.read)
     validate_map!
+    edits = WallHoldEdit.where(wall_id: id).pluck(:hold_id, :polygon).to_h
+    @edited_map = false
+    document.fetch("holds").each do |hold|
+      if (polygon = edits[hold.fetch("id")])
+        hold["polygon"] = polygon
+        @edited_map = true
+      end
+    end
     @holds = document.fetch("holds").map { |hold| Hold.new(hold) }
   end
 
@@ -40,6 +48,17 @@ class Wall
 
   def admins
     WallAdmin.includes(:user).where(wall_id: id).order(:id)
+  end
+
+  def edited_map?
+    @edited_map
+  end
+
+  def valid_polygon?(polygon)
+    polygon.is_a?(Array) && polygon.size >= 3 && polygon.all? do |point|
+      point.is_a?(Array) && point.size == 2 && point.all? { |n| n.is_a?(Numeric) && n.finite? } &&
+        point[0].between?(0, image_width) && point[1].between?(0, image_height)
+    end
   end
 
   private
@@ -63,11 +82,7 @@ class Wall
     end
     maps.each do |hold|
       polygon = hold.fetch("polygon")
-      valid = polygon.is_a?(Array) && polygon.size >= 3 && polygon.all? do |point|
-        point.is_a?(Array) && point.size == 2 && point.all? { |n| n.is_a?(Numeric) && n.finite? } &&
-          point[0].between?(0, image_width) && point[1].between?(0, image_height)
-      end
-      raise InvalidMap, "#{id}: invalid polygon for #{hold.fetch('id')}" unless valid
+      raise InvalidMap, "#{id}: invalid polygon for #{hold.fetch('id')}" unless valid_polygon?(polygon)
     end
     unless File.file?(Rails.root.join("public", image_url.delete_prefix("/")))
       raise InvalidMap, "#{id}: matching wall image is missing"
