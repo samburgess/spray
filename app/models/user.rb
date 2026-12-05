@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_many :boulders, dependent: :nullify
   has_many :circuits, dependent: :nullify
   has_many :wall_admins, dependent: :destroy
+  has_many :ascents, dependent: :destroy
 
   def admin?
     admin_email = ENV["SITE_ADMIN_EMAIL"].to_s.strip

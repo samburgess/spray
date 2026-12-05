@@ -10,7 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
+  create_table "ascents", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "route_type", null: false
+    t.bigint "route_id", null: false
+    t.text "notes"
+    t.string "suggested_grade"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["route_type", "route_id", "created_at"], name: "index_ascents_on_route_type_and_route_id_and_created_at"
+    t.index ["user_id"], name: "index_ascents_on_user_id"
+  end
+
   create_table "boulders", force: :cascade do |t|
     t.string "wall_id", null: false
     t.string "name", null: false
@@ -72,6 +84,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_070000) do
     t.index ["wall_id"], name: "index_wall_settings_on_wall_id", unique: true
   end
 
+  add_foreign_key "ascents", "users"
   add_foreign_key "boulders", "users"
   add_foreign_key "circuits", "users"
   add_foreign_key "wall_admins", "users"

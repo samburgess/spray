@@ -5,7 +5,13 @@ class WallRoutesController < ApplicationController
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
   def index
-    render json: route_model.where(wall_id: @wall.id).order(created_at: :desc, id: :desc).map { |route| route_payload(route) }
+    render json: route_model.where(wall_id: @wall.id).includes(:ascents).order(created_at: :desc, id: :desc).map { |route| route_payload(route) }
+  end
+
+  def show
+    @route = route_model.where(wall_id: @wall.id).includes(ascents: :user).find(params[:id])
+    @ascents = @route.ascents.sort_by(&:created_at).reverse
+    render "routes/show"
   end
 
   def create
@@ -38,7 +44,8 @@ class WallRoutesController < ApplicationController
   end
 
   def route_payload(route)
-    route.payload.merge("editable" => editable_route?(route))
+    detail_url = route.is_a?(Boulder) ? wall_boulder_path(@wall.id, route) : wall_circuit_path(@wall.id, route)
+    route.payload.merge("editable" => editable_route?(route), "detail_url" => detail_url)
   end
 
   def set_wall

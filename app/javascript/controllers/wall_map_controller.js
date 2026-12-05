@@ -448,10 +448,6 @@ export default class extends Controller {
     holds.textContent = route.start_hold_ids.length + " start · " + (route.hand_foot_hold_ids || []).length + " hand/foot · " + route.finish_hold_ids.length + " finish · " + (route.feet_mode === "open" ? "Open feet" : "Set feet · " + route.feet_only_hold_ids.length + " feet only")
 
     button.append(heading, detail, holds)
-    if (!route.editable) {
-      button.dataset.action = "wall-map#previewRoute"
-      return button
-    }
 
     const row = document.createElement("div")
     row.className = "route-card-row"
@@ -460,6 +456,17 @@ export default class extends Controller {
     row.dataset.routeId = route.id
     const actions = document.createElement("div")
     actions.className = "route-card-actions"
+    const info = document.createElement("a")
+    info.href = route.detail_url
+    info.className = "route-edit-button"
+    info.textContent = "Info"
+    info.setAttribute("aria-label", "Info for " + route.name)
+    info.addEventListener("click", (event) => event.stopPropagation())
+    actions.append(info)
+    if (!route.editable) {
+      row.append(button, actions)
+      return row
+    }
     const edit = document.createElement("button")
     edit.type = "button"
     edit.className = "route-edit-button"
@@ -487,7 +494,7 @@ export default class extends Controller {
     this.draft.feet_mode = route.feet_mode
     Object.values(ROLE_KEYS).forEach((field) => { this.draft[field] = [...(route[field] || [])] })
     this.nameInputTarget.value = route.name
-    this.gradeInputTarget.value = route.grade
+    this.gradeInputTarget.value = route.initial_grade
     this.clearFormError()
     this.renderType()
     this.renderRoleButtons()

@@ -1,7 +1,7 @@
 class SessionsController < ApplicationController
   def new
     return_path = params[:return_to]
-    session[:return_to] = return_path if return_path.is_a?(String) && return_path.match?(%r{\A/walls/[a-z0-9-]+\z})
+    session[:return_to] = return_path if return_path.is_a?(String) && return_path.match?(%r{\A/walls/[a-z0-9-]+(?:/(?:boulders|circuits)/\d+)?\z})
   end
 
   def create

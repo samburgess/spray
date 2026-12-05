@@ -2,6 +2,7 @@ class Route < ApplicationRecord
   self.abstract_class = true
 
   belongs_to :user, optional: true
+  has_many :ascents, as: :route, dependent: :destroy
   HOLD_ROLES = %i[start_hold_ids hand_foot_hold_ids finish_hold_ids feet_only_hold_ids].freeze
 
   validates :name, presence: true, length: { maximum: 80 }
@@ -13,7 +14,15 @@ class Route < ApplicationRecord
   before_validation :strip_text_fields
 
   def payload
-    as_json(only: %i[id name grade submitter feet_mode start_hold_ids hand_foot_hold_ids finish_hold_ids feet_only_hold_ids created_at])
+    as_json(only: %i[id name submitter feet_mode start_hold_ids hand_foot_hold_ids finish_hold_ids feet_only_hold_ids created_at])
+      .merge("grade" => average_grade, "initial_grade" => grade, "ascent_count" => ascents.size)
+  end
+
+  def average_grade
+    grades = self.class.const_get(:GRADES)
+    suggestions = ascents.select(&:persisted?).filter_map(&:suggested_grade)
+    scores = ([ grade ] + suggestions).map { |value| grades.index(value) }
+    grades[(scores.sum.to_f / scores.length).round]
   end
 
   private
