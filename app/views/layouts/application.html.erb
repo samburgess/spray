@@ -35,7 +35,7 @@
       </div>
     <% end %>
 
-    <main class="mx-auto w-full max-w-[1500px] px-4 pb-6 pt-20 sm:px-6 lg:px-8">
+    <main class="mx-auto w-full max-w-[1500px] px-4 pb-6 pt-20 sm:px-6 lg:px-8<%= ' wall-page-main' if controller_name == 'walls' && action_name == 'show' %>">
       <%= yield %>
     </main>
   </body>
