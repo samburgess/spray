@@ -89,7 +89,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   transition: background .15s ease, border-color .15s ease;
 }
 .drawer-trigger:hover { border-color: rgb(255 255 255 / .45); background: #303036; }
-.drawer-trigger-left { left: 18px; padding: 0 18px; border-radius: 12px; }
+.drawer-trigger-left { left: 18px; width: 52px; border-radius: 50%; }
 .drawer-trigger-right { right: 18px; width: 52px; border-radius: 50%; }
 .drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / .58); }
 .drawer-backdrop[hidden] { display: none; }
@@ -167,7 +167,6 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   font-size: 16px;
   outline: none;
 }
-.drawer-field input::placeholder { color: #82828c; }
 .drawer-field input:focus,
 .drawer-field select:focus { border-color: #a1a1aa; }
 .drawer-list-scroll { min-height: 0; flex: 1; overflow-y: auto; }
@@ -216,7 +215,6 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 .role-finish { --role-color: #f472b6; --role-tint: rgb(244 114 182 / .13); }
 .role-feet { --role-color: #fb923c; --role-tint: rgb(251 146 60 / .13); }
 .role-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--role-color); }
-.drawer-hint { color: #a1a1aa; font-size: 13px; line-height: 1.55; }
 .drawer-error { padding: 10px 12px; border: 1px solid #f472b6; border-radius: 8px; color: #fbcfe8; font-size: 13px; }
 .drawer-error[hidden] { display: none; }
 .drawer-form-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
@@ -271,7 +269,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .drawer-compose-top { min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
   .drawer-compose-top .drawer-close { width: 32px; height: 32px; }
   .wall-drawer-right.is-collapsed .drawer-close { display: none; }
-  .drawer-grip { display: flex; height: 44px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #d4d4d8; font-size: 10px; font-weight: 600; touch-action: none; }
+  .drawer-grip { display: flex; height: 44px; flex: 1; align-items: center; justify-content: center; touch-action: none; }
   .drawer-grip-bar { width: 38px; height: 5px; border-radius: 999px; background: #a1a1aa; }
   .drawer-grip:focus-visible { outline-offset: -4px; }
   .wall-canvas.is-composing .wall-stage {

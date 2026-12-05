@@ -9,6 +9,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='application-name'][content='Spray']"
     assert_select "header", text: /Spray/
     assert_select "h1", "Walls"
+    assert_select "p", text: "Your walls", count: 0
+    assert_select "p", text: /Choose a wall/, count: 0
     assert_select "h2", "VW Spray"
     assert_select "a[href=?]", map_wall_path("vw-spray"), count: 0
     assert_select "button", text: "Edit", count: 0
@@ -23,6 +25,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "polygon", count: 522
     assert_select "main h1", count: 0
     assert_select "button[aria-controls='boulders-drawer']"
+    assert_select "button[aria-controls='boulders-drawer']", text: /Routes/, count: 0
+    assert_select "input[placeholder]", count: 0
     assert_select "a[aria-label='Sign in to add route']"
     assert_select "button[data-action='wall-map#toggleOutlines'][aria-pressed='true']", text: "Hide outlines"
     assert_select "[data-wall-map-circuits-url-value=?]", wall_circuits_path("vw-spray")
@@ -38,6 +42,9 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[data-wall-map-target='typeInput']", count: 0
     assert_select "select[data-wall-map-target='feetModeInput'] option[value='open']", "Open feet"
     assert_select "form[data-action='submit->wall-map#saveRoute']"
+    assert_select ".drawer-grip-label", count: 0
+    assert_select ".drawer-hint", count: 0
+    assert_select ".drawer-error[role='alert']"
   end
 
   test "admin sees edit controls and can download the exact reviewed JSON" do

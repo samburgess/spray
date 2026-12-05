@@ -29,6 +29,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "button", text: "Sign out"
     assert_select "button[aria-controls='add-boulder-drawer']"
+    assert_no_match(/Signed in as/, response.body)
   end
 
   test "reuses the Google account when signing in again" do

@@ -42,6 +42,6 @@ class HandFootHoldsTest < ActionDispatch::IntegrationTest
     get wall_url("vw-spray")
     assert_response :success
     assert_select 'button[data-role="handFoot"]', count: 0
-    assert_select ".drawer-hint", text: /With no role selected, taps add regular hand\/foot holds/
+    assert_select ".drawer-hint", count: 0
   end
 end
