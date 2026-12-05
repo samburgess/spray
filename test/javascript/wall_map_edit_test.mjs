@@ -63,11 +63,20 @@ test("saving an edited boulder uses PATCH and replaces its list entry", async ()
   controller.draft = { feet_mode: "set", start_hold_ids: ["H0001"], hand_foot_hold_ids: ["H0002"], finish_hold_ids: [], feet_only_hold_ids: [] }
   controller.nameInputTarget = { value: "Revised" }
   controller.gradeInputTarget = { value: "V3" }
-  controller.formTarget = { reportValidity: () => true }
+  const busyAttributes = new Map()
+  controller.formTarget = {
+    reportValidity: () => true,
+    setAttribute: (name, value) => busyAttributes.set(name, value),
+    removeAttribute: (name) => busyAttributes.delete(name)
+  }
+  const buttonClasses = new Set()
+  controller.saveButtonTarget = { classList: { add: (name) => buttonClasses.add(name), remove: (name) => buttonClasses.delete(name) } }
+  controller.saveLabelTarget = { textContent: "" }
   controller.selectionTarget = {}
   controller.addToggleTarget = { focus() {} }
   controller.clearFormError = () => {}
   controller.renderRoleButtons = () => {}
+  controller.renderType = () => { controller.saveLabelTarget.textContent = controller.editingRouteId ? "Save changes" : "Save boulder" }
   controller.renderSubmitters = () => {}
   controller.renderList = () => {}
   controller.renderHolds = () => {}
@@ -82,13 +91,20 @@ test("saving an edited boulder uses PATCH and replaces its list entry", async ()
     return { ok: true, json: async () => ({ ...original, name: "Revised", editable: true }) }
   }
   try {
-    await controller.saveRoute({ preventDefault() {} })
+    const save = controller.saveRoute({ preventDefault() {} })
+    assert.equal(busyAttributes.get("aria-busy"), "true")
+    assert.equal(buttonClasses.has("is-saving"), true)
+    assert.equal(controller.saveLabelTarget.textContent, "Saving…")
+    await save
     assert.equal(request.url, "/walls/vw-spray/boulders/5")
     assert.equal(request.method, "PATCH")
     assert.equal(JSON.parse(request.body).boulder.name, "Revised")
     assert.equal(controller.collections.boulder.length, 1)
     assert.equal(controller.collections.boulder[0].name, "Revised")
     assert.equal(controller.selectionTarget.textContent, "Updated boulder: Revised")
+    assert.equal(busyAttributes.has("aria-busy"), false)
+    assert.equal(buttonClasses.has("is-saving"), false)
+    assert.equal(controller.saveLabelTarget.textContent, "Save boulder")
   } finally {
     globalThis.document = previousDocument
     globalThis.fetch = previousFetch

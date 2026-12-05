@@ -26,6 +26,15 @@
 .wall-zoom-content { position: relative; transform-origin: 0 0; }
 .wall-stage.is-zoomed { cursor: grab; }
 .wall-stage.is-panning, .wall-stage.is-panning .hold-group { cursor: grabbing; }
+.wall-stage:is(.is-image-loading, .is-image-error) .wall-zoom-content { visibility: hidden; }
+.wall-image-status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: #17171b; color: #e4e4e7; font-size: 14px; }
+.wall-image-status[hidden], .loading-spinner[hidden] { display: none; }
+.loading-spinner, button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-saving)::before {
+  display: inline-block; width: 18px; height: 18px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: middle; animation: loading-spin .7s linear infinite;
+}
+button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-saving)::before { content: ""; margin-right: 8px; }
+@keyframes loading-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-spinner, button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-saving)::before { animation-duration: 1.8s; } }
 .wall-side-widget { position: fixed; top: 96px; right: 16px; z-index: 35; color: #f5f5f5; }
 .wall-side-widget summary { display: flex; width: 62px; min-height: 40px; align-items: center; justify-content: center; gap: 5px; margin-left: auto; border: 1px solid rgb(255 255 255 / .2); border-radius: 10px; background: rgb(23 23 27 / .94); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; list-style: none; }
 .wall-side-widget summary::-webkit-details-marker { display: none; }

@@ -11,7 +11,7 @@ export default class extends Controller {
   static targets = [
     "hold", "selection", "outlinesToggle", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
     "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
-    "form", "nameInput", "gradeInput", "formError", "saveButton",
+    "form", "nameInput", "gradeInput", "formError", "saveButton", "saveLabel",
     "roleButton", "startCount", "finishCount", "feetCount",
     "typeButton", "composeTypeButton", "listTitle", "feetModeInput", "feetHint",
     "nameLabel", "gradeLabel", "drawerGrip", "gripLabel", "drawerClose",
@@ -125,7 +125,7 @@ export default class extends Controller {
     this.nameFilterTarget.placeholder = "Search " + title.toLowerCase()
     const action = this.editingRouteId ? "Edit " : "Add "
     this.addDrawerTarget.setAttribute("aria-label", action + this.routeType)
-    this.saveButtonTarget.textContent = this.editingRouteId ? "Save changes" : "Save " + this.routeType
+    this.saveLabelTarget.textContent = this.editingRouteId ? "Save changes" : "Save " + this.routeType
     this.nameLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " name"
     this.nameInputTarget.placeholder = "Name this " + this.routeType
     this.gradeLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " grade"
@@ -529,6 +529,9 @@ export default class extends Controller {
     if (!this.formTarget.reportValidity()) return
 
     this.isSaving = true
+    this.formTarget.setAttribute("aria-busy", "true")
+    this.saveButtonTarget.classList.add("is-saving")
+    this.saveLabelTarget.textContent = "Saving…"
     this.renderRoleButtons()
     const token = document.querySelector('meta[name="csrf-token"]')?.content
     const type = this.routeType
@@ -570,6 +573,9 @@ export default class extends Controller {
       this.showFormError(error.message)
     } finally {
       this.isSaving = false
+      this.formTarget.removeAttribute("aria-busy")
+      this.saveButtonTarget.classList.remove("is-saving")
+      this.renderType()
       this.renderRoleButtons()
     }
   }

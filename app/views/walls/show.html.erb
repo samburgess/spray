@@ -15,9 +15,9 @@
       <span aria-hidden="true" class="text-2xl leading-none">+</span>
     <% end %>
   <% end %>
-  <div class="wall-stage" data-wall-zoom-target="stage" tabindex="0" role="region" aria-label="Zoomable wall photo" aria-describedby="wall-zoom-help" data-action="pointerdown->wall-zoom#pointerDown pointermove->wall-zoom#pointerMove pointerup@window->wall-zoom#pointerEnd pointercancel->wall-zoom#pointerEnd lostpointercapture->wall-zoom#pointerEnd keydown->wall-zoom#keydown" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
+  <div class="wall-stage is-image-loading" data-controller="wall-image" data-wall-zoom-target="stage" tabindex="0" role="region" aria-label="Zoomable wall photo" aria-describedby="wall-zoom-help" data-action="pointerdown->wall-zoom#pointerDown pointermove->wall-zoom#pointerMove pointerup@window->wall-zoom#pointerEnd pointercancel->wall-zoom#pointerEnd lostpointercapture->wall-zoom#pointerEnd keydown->wall-zoom#keydown" style="--wall-ratio: <%= @wall.image_width.to_f / @wall.image_height %>">
     <div class="wall-zoom-content" data-wall-zoom-target="content">
-      <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false %>
+      <%= image_tag @wall.image_url, width: @wall.image_width, height: @wall.image_height, class: "block h-auto w-full select-none", alt: @wall.name, draggable: false, data: { wall_image_target: "image", action: "load->wall-image#loaded error->wall-image#failed" } %>
       <svg class="wall-overlay" viewBox="<%= @wall.view_box %>" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Hold map for <%= @wall.name %>">
         <% @wall.holds.each do |hold| %>
           <g class="hold-group" role="button" tabindex="0" aria-label="Hold <%= hold.id %>" aria-pressed="false" data-wall-map-target="hold" data-hold-key="<%= hold.id %>" data-action="click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select">
@@ -28,6 +28,10 @@
           </g>
         <% end %>
       </svg>
+    </div>
+    <div class="wall-image-status" role="status" aria-live="polite" data-wall-image-target="status">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span data-wall-image-target="message">Loading wall image…</span>
     </div>
   </div>
   <details class="wall-side-widget">
@@ -147,7 +151,7 @@
       <p class="drawer-error" role="alert" hidden data-wall-map-target="formError"></p>
       <div class="drawer-form-actions">
         <button type="button" class="drawer-secondary-button" data-action="wall-map#cancelDraft">Cancel</button>
-        <button type="submit" class="drawer-primary-button" disabled data-wall-map-target="saveButton">Save boulder</button>
+        <button type="submit" class="drawer-primary-button" disabled data-wall-map-target="saveButton"><span data-wall-map-target="saveLabel">Save boulder</span></button>
       </div>
     </form>
   </aside>
