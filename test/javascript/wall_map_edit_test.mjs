@@ -110,3 +110,42 @@ test("saving an edited boulder uses PATCH and replaces its list entry", async ()
     globalThis.fetch = previousFetch
   }
 })
+
+test("logging an ascent posts optional details and updates the route grade", async () => {
+  const controller = new WallMap()
+  const route = { id: 5, name: "Original", grade: "V2" }
+  controller.routeType = "boulder"
+  controller.collections = { boulder: [route], circuit: [] }
+  controller.selectionTarget = {}
+  let rendered = false
+  controller.renderList = () => { rendered = true }
+  const submit = { disabled: false }
+  const error = { hidden: true, textContent: "" }
+  const form = {
+    action: "/walls/vw-spray/boulders/5/ascents",
+    dataset: { routeId: "5" },
+    querySelector: (selector) => selector.includes("submit") ? submit : error,
+    elements: { namedItem: (name) => ({ value: name === "notes" ? "Fun" : "V4" }) }
+  }
+  const previousDocument = globalThis.document
+  const previousFetch = globalThis.fetch
+  let request
+  globalThis.document = { querySelector: () => ({ content: "csrf" }) }
+  globalThis.fetch = async (url, options) => {
+    request = { url, ...options }
+    return { ok: true, json: async () => ({ grade: "V3", ascent_count: 1 }) }
+  }
+  try {
+    await controller.logAscent({ preventDefault() {}, currentTarget: form })
+    assert.equal(request.url, form.action)
+    assert.equal(request.method, "POST")
+    assert.deepEqual(JSON.parse(request.body), { ascent: { notes: "Fun", suggested_grade: "V4" } })
+    assert.equal(route.grade, "V3")
+    assert.equal(route.ascent_count, 1)
+    assert.equal(rendered, true)
+    assert.equal(submit.disabled, false)
+  } finally {
+    globalThis.document = previousDocument
+    globalThis.fetch = previousFetch
+  }
+})

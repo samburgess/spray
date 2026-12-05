@@ -186,8 +186,8 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 }
 .route-card:hover,
 .route-card[aria-pressed="true"] { background: #29292f; }
-.route-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
-.route-card-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.route-card-heading { display: flex; min-width: 0; align-items: center; justify-content: flex-start; gap: 8px; font-size: 16px; }
+.route-card-heading strong { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .route-grade { flex: none; padding: 3px 7px; border: 1px solid #55555e; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .route-card-detail,
 .route-card-holds { color: #a1a1aa; font-size: 12px; }
@@ -301,10 +301,21 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .drawer-list-scroll { padding-bottom: var(--mobile-keyboard-inset, 0px); }
 }
 
-.route-card-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-bottom: 1px solid rgb(255 255 255 / .08); cursor: pointer; }
+.route-card-entry { border-bottom: 1px solid rgb(255 255 255 / .08); }
+.route-card-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
 .route-card-row:hover, .route-card-row:focus-within, .route-card-row.is-selected { background: #29292f; }
 .route-card-row .route-card { min-width: 0; height: 100%; padding-right: 8px; border-bottom: 0; background: transparent; }
 .route-card-actions { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 9px; padding: 12px 20px 12px 0; }
-.route-card-actions .route-grade { align-self: center; }
 .route-edit-button { padding: 8px 12px; border: 1px solid #55555e; border-radius: 8px; color: #e4e4e7; font-size: 13px; cursor: pointer; }
 .route-edit-button:hover { background: #34343a; color: #fff; }
+.route-icon-button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #55555e; border-radius: 8px; color: #e4e4e7; font-size: 20px; font-weight: 700; cursor: pointer; }
+.route-icon-button:hover, .route-icon-button:focus-visible, .route-icon-button[aria-expanded="true"] { background: #34343a; color: #fff; }
+.route-icon-button:first-child { font-family: Georgia, serif; font-style: italic; }
+.route-ascent-form { display: grid; gap: 14px; padding: 18px 24px 22px; border-top: 1px solid rgb(255 255 255 / .08); background: #1d1d22; }
+.route-ascent-form[hidden] { display: none; }
+.route-ascent-form label { display: grid; gap: 7px; color: #e4e4e7; font-size: 13px; font-weight: 600; }
+.route-ascent-form textarea, .route-ascent-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #55555e; border-radius: 8px; background: #111113; color: #fff; font-size: 16px; font-weight: 400; }
+.route-ascent-form textarea { resize: vertical; }
+.route-ascent-form button { min-height: 44px; padding: 9px 14px; border-radius: 8px; background: #fff; color: #111; font-size: 14px; font-weight: 700; cursor: pointer; }
+.route-ascent-form button:disabled { opacity: .6; cursor: wait; }
+.route-ascent-error { color: #fca5a5; font-size: 13px; }

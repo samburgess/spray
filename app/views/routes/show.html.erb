@@ -12,26 +12,6 @@
     <p class="mt-5 text-sm text-neutral-400">Grade averaged from the original <%= @route.grade %> listing and <%= @ascents.count { |ascent| ascent.suggested_grade.present? } %> ascent suggestions. <%= @ascents.size %> <%= "ascent".pluralize(@ascents.size) %> logged.</p>
   </div>
 
-  <% if current_user %>
-    <section class="rounded-2xl border border-white/10 bg-[#18181b] p-6 sm:p-8">
-      <h2 class="text-xl font-semibold">Log an ascent</h2>
-      <%= form_with url: (@route.is_a?(Boulder) ? wall_boulder_ascents_path(@wall.id, @route) : wall_circuit_ascents_path(@wall.id, @route)), scope: :ascent, class: "mt-5 space-y-4" do |form| %>
-        <% if @ascent&.errors&.any? %><p class="text-sm text-red-300"><%= @ascent.errors.full_messages.to_sentence %></p><% end %>
-        <div>
-          <%= form.label :notes, "Notes (optional)", class: "block text-sm font-medium" %>
-          <%= form.text_area :notes, value: @ascent&.notes, rows: 4, maxlength: 2000, class: "mt-2 w-full rounded-lg border border-white/20 bg-[#111113] p-3 text-white" %>
-        </div>
-        <div>
-          <%= form.label :suggested_grade, "Suggested grade (optional)", class: "block text-sm font-medium" %>
-          <%= form.select :suggested_grade, options_for_select([["No suggestion", ""]] + @route.class.const_get(:GRADES).map { |grade| [grade, grade] }, @ascent&.suggested_grade), {}, class: "mt-2 w-full rounded-lg border border-white/20 bg-[#111113] p-3 text-white" %>
-        </div>
-        <%= form.button "Log ascent", class: "min-h-11 rounded-lg bg-white px-5 py-2 font-semibold text-black" %>
-      <% end %>
-    </section>
-  <% else %>
-    <p><%= link_to "Sign in to log an ascent", login_path(return_to: request.path), class: "text-white underline" %></p>
-  <% end %>
-
   <section>
     <h2 class="text-xl font-semibold">Ascents</h2>
     <% if @ascents.empty? %><p class="mt-4 text-neutral-400">No ascents yet.</p><% end %>

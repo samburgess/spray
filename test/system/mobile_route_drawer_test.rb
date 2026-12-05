@@ -75,22 +75,38 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     end
   end
 
-  test "editable route stacks grade over edit and the whole row previews" do
+  test "route shows grade by name, hold count, and inline ascent form" do
     setter = User.find_by!(uid: "mobile-drawer-user")
-    Boulder.create!(wall_id: "vw-spray", user: setter, name: "My route", grade: "V3", submitter: setter.name, start_hold_ids: %w[H0001])
+    Boulder.create!(wall_id: "vw-spray", user: setter, name: "My route", grade: "V3", submitter: setter.name,
+      start_hold_ids: %w[H0001], hand_foot_hold_ids: %w[H0002], finish_hold_ids: %w[H0003], feet_only_hold_ids: %w[H0004])
     visit wall_path("vw-spray")
     find("[data-wall-map-target='listToggle']").click
     row = find(".route-card-row", text: "My route")
-    assert_operator page.evaluate_script('document.querySelector(".route-card-row .route-grade").getBoundingClientRect().top'), :<, page.evaluate_script('document.querySelector(".route-card-row .route-edit-button").getBoundingClientRect().top')
+    assert_selector ".route-card-heading .route-grade", text: "V3"
+    assert_selector ".route-card-holds", text: "3 holds"
+    assert_no_text "feet only"
+    assert_operator page.evaluate_script('document.querySelector(".route-card-heading .route-grade").getBoundingClientRect().left'), :>, page.evaluate_script('document.querySelector(".route-card-heading strong").getBoundingClientRect().right')
     assert_equal "pointer", page.evaluate_script('getComputedStyle(document.querySelector(".route-card-row")).cursor')
 
-    row.find(".route-grade").click
+    row.find("button[aria-label='Log ascent of My route']").click
+    assert_selector ".route-ascent-form:not([hidden])"
+    within ".route-ascent-form:not([hidden])" do
+      fill_in "Notes (optional)", with: "Nice moves"
+      select "V5", from: "Suggested grade (optional)"
+      click_button "Log ascent"
+    end
+    assert_selector ".route-card-heading .route-grade", text: "V4"
+
+    row = find(".route-card-row", text: "My route")
+    row.find(".route-card-heading .route-grade").click
     assert_selector "[data-wall-map-target='selection']", text: "Selected boulder: My route", visible: :all
     find("[data-wall-map-target='listToggle']").click
     assert_selector ".route-card-row.is-selected", text: "My route"
     row = find(".route-card-row", text: "My route")
     assert_equal "rgb(41, 41, 47)", page.evaluate_script('getComputedStyle(document.querySelector(".route-card-row.is-selected")).backgroundColor')
-    row.find(".route-edit-button").click
-    assert_selector "#add-boulder-drawer.is-open"
+    row.find("a[aria-label='Ascent info for My route']").click
+    assert_selector "h2", text: "Ascents"
+    assert_text "Nice moves"
+    assert_no_selector "main form"
   end
 end
