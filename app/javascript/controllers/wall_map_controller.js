@@ -284,7 +284,7 @@ export default class extends Controller {
     if (this.isSaving) return
     this.discardDraft()
     this.closeDrawers()
-    this.addToggleTarget.focus()
+    if (!this.isMobileDrawer()) this.addToggleTarget.focus()
   }
 
   discardDraft() {
@@ -565,7 +565,7 @@ export default class extends Controller {
       this.renderHolds()
       this.selectionTarget.textContent = (editingId ? "Updated " : "Saved ") + type + ": " + result.name
       this.closeDrawers()
-      this.addToggleTarget.focus()
+      if (!this.isMobileDrawer()) this.addToggleTarget.focus()
     } catch (error) {
       this.showFormError(error.message)
     } finally {

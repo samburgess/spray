@@ -20,7 +20,7 @@ export default class extends Controller {
     this.drawerTarget.setAttribute("aria-hidden", "false")
     this.toggleTarget.setAttribute("aria-expanded", "true")
     this.backdropTarget.hidden = false
-    this.drawerTarget.querySelector("input[name='wall[name]']")?.focus()
+    if (!this.isMobileDrawer()) this.drawerTarget.querySelector("input[name='wall[name]']")?.focus()
   }
 
   close() {
@@ -30,6 +30,10 @@ export default class extends Controller {
     this.drawerTarget.setAttribute("aria-hidden", "true")
     this.toggleTarget.setAttribute("aria-expanded", "false")
     this.backdropTarget.hidden = true
-    this.toggleTarget.focus()
+    if (!this.isMobileDrawer()) this.toggleTarget.focus()
+  }
+
+  isMobileDrawer() {
+    return typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches
   }
 }
