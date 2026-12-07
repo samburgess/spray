@@ -127,4 +127,34 @@ class BouldersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Original", boulder.reload.name
     assert_equal %w[H0001], boulder.start_hold_ids
   end
+
+  test "submitter can delete a boulder and its ascents" do
+    boulder = Boulder.create!(wall_id: "vw-spray", user: User.find_by!(uid: "google-user-123"),
+      submitter: "Alex Climber", name: "To delete", grade: "V2", start_hold_ids: %w[H0001])
+    Ascent.create!(route: boulder, user: boulder.user)
+
+    assert_difference -> { Boulder.count }, -1 do
+      assert_difference -> { Ascent.count }, -1 do
+        delete wall_boulder_url("vw-spray", boulder), as: :json
+      end
+    end
+    assert_response :no_content
+  end
+
+  test "other users and guests cannot delete a boulder" do
+    boulder = Boulder.create!(wall_id: "vw-spray", user: User.find_by!(uid: "google-user-123"),
+      submitter: "Alex Climber", name: "Keep", grade: "V2", start_hold_ids: %w[H0001])
+    delete logout_url
+    assert_no_difference -> { Boulder.count } do
+      delete wall_boulder_url("vw-spray", boulder), as: :json
+    end
+    assert_response :unauthorized
+
+    sign_in_as_google(uid: "other-user", name: "Other Climber")
+    assert_no_difference -> { Boulder.count } do
+      delete wall_boulder_url("vw-spray", boulder), as: :json
+    end
+    assert_response :forbidden
+    assert_equal "Keep", boulder.reload.name
+  end
 end

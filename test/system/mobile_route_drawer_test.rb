@@ -30,7 +30,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     click_button "Boulder", exact: true
     assert_equal "auto", page.evaluate_script('getComputedStyle(document.querySelector("#add-route-form")).overflowY')
     assert page.evaluate_script('document.querySelector(".drawer-compose-header").getBoundingClientRect().height <= 46')
-    assert_in_delta 0, page.evaluate_script('document.querySelector(".drawer-compose-top .drawer-grip").getBoundingClientRect().top - document.querySelector(".drawer-compose-top .drawer-close").getBoundingClientRect().top'), 7
+    assert_selector ".drawer-compose-intro .drawer-close"
     assert page.evaluate_script('document.querySelector("#add-route-form").scrollHeight > document.querySelector("#add-route-form").clientHeight')
     assert page.evaluate_script('document.querySelector("#add-route-form").scrollTop = 100; document.querySelector("#add-route-form").scrollTop > 0')
 
@@ -52,7 +52,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     assert_equal "auto", page.evaluate_script('getComputedStyle(document.querySelector("#route-list-scroll")).overflowY')
     assert_equal "", page.evaluate_script('document.querySelector("[data-wall-map-target=gradeFilter]").selectedOptions[0].textContent')
     assert page.evaluate_script('document.querySelector(".drawer-list-header").getBoundingClientRect().height <= 46')
-    assert_in_delta 0, page.evaluate_script('document.querySelector(".drawer-list-header .drawer-grip").getBoundingClientRect().top - document.querySelector(".drawer-list-header .drawer-close").getBoundingClientRect().top'), 7
+    assert_selector ".route-type-picker .drawer-close"
     assert page.evaluate_script('document.querySelector("#route-list-scroll").scrollHeight > document.querySelector("#route-list-scroll").clientHeight')
 
     find(".drawer-list-header .drawer-grip").click
@@ -72,7 +72,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     find(".wall-side-widget summary").click
     within ".wall-side-widget" do
       assert_no_selector ".wall-zoom-controls", visible: true
-      assert_selector "button[data-action='wall-map#toggleOutlines']", text: "Hide outlines"
+      assert_selector "button[data-action='wall-map#toggleOutlines'][aria-pressed='false']", text: "Show outlines"
       assert_no_selector "button[aria-label='Fit']"
     end
     page.execute_script("window.Stimulus.getControllerForElementAndIdentifier(document.querySelector('.wall-canvas'), 'wall-zoom').zoomAt(3)")
@@ -108,7 +108,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     row = find(".route-card-row", text: "My route")
     row.find(".route-card-heading .route-grade").click
     assert_selector "[data-wall-map-target='selection']", text: "Selected boulder: My route", visible: :all
-    find("[data-wall-map-target='listToggle']").click
+    assert_selector "#boulders-drawer.is-open"
     assert_selector ".route-card-row.is-selected", text: "My route"
     row = find(".route-card-row", text: "My route")
     assert_equal "rgb(41, 41, 47)", page.evaluate_script('getComputedStyle(document.querySelector(".route-card-row.is-selected")).backgroundColor')

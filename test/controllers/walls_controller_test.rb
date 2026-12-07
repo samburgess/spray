@@ -29,7 +29,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-controls='boulders-drawer']", text: /Routes/, count: 0
     assert_select "input[placeholder]", count: 0
     assert_select "a[aria-label='Sign in to add route']"
-    assert_select "button[data-action='wall-map#toggleOutlines'][aria-pressed='true']", text: "Hide outlines"
+    assert_select ".wall-canvas.outlines-hidden"
+    assert_select "button[data-action='wall-map#toggleOutlines'][aria-pressed='false']", text: "Show outlines"
     assert_select ".wall-side-widget summary[aria-label='Open wall tools'] svg"
     assert_select "[data-wall-map-circuits-url-value=?]", wall_circuits_path("vw-spray")
     assert_select "button[data-route-type='circuit']", "Circuits"

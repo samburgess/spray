@@ -11,7 +11,7 @@ export default class extends Controller {
   static targets = [
     "hold", "selection", "outlinesToggle", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
     "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
-    "form", "nameInput", "gradeInput", "formError", "saveButton", "saveLabel",
+    "form", "nameInput", "gradeInput", "formError", "saveButton", "saveLabel", "deleteButton",
     "roleButton", "startCount", "finishCount", "feetCount",
     "typeButton", "composeTypeButton", "listTitle", "feetModeInput",
     "nameLabel", "gradeLabel", "drawerGrip", "drawerClose",
@@ -125,6 +125,7 @@ export default class extends Controller {
     const action = this.editingRouteId ? "Edit " : "Add "
     this.addDrawerTarget.setAttribute("aria-label", action + this.routeType)
     this.saveLabelTarget.textContent = this.editingRouteId ? "Save changes" : "Save " + this.routeType
+    this.deleteButtonTarget.hidden = !this.editingRouteId
     this.nameLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " name"
     this.gradeLabelTarget.textContent = this.routeType[0].toUpperCase() + this.routeType.slice(1) + " grade"
     const selectedGrade = this.gradeInputTarget.value
@@ -351,6 +352,7 @@ export default class extends Controller {
     this.finishCountTarget.textContent = this.draft.finish_hold_ids.length
     this.feetCountTarget.textContent = this.draft.feet_only_hold_ids.length
     this.saveButtonTarget.disabled = this.draft.start_hold_ids.length === 0 || this.isSaving
+    this.deleteButtonTarget.disabled = this.isSaving
   }
 
   renderHolds() {
@@ -609,7 +611,39 @@ export default class extends Controller {
     this.selectionTarget.textContent = selected ? "Selected " + this.routeType + ": " + selected.name : "No hold selected."
     this.renderHolds()
     this.renderList()
-    this.closeDrawers()
+  }
+
+  async deleteRoute() {
+    if (this.isSaving || !this.editingRouteId) return
+    const type = this.routeType
+    const route = this.routes.find((item) => item.id === this.editingRouteId)
+    if (!route?.editable || !window.confirm("Delete " + route.name + "? This cannot be undone.")) return
+
+    this.isSaving = true
+    this.formTarget.setAttribute("aria-busy", "true")
+    this.clearFormError()
+    this.renderRoleButtons()
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    try {
+      const url = this.routesUrl(type).replace(/\.json$/, "") + "/" + route.id
+      const response = await fetch(url, { method: "DELETE", headers: { Accept: "application/json", "X-CSRF-Token": token } })
+      if (!response.ok) {
+        const result = await response.json()
+        throw new Error(result.errors?.join(" ") || "Could not delete " + type + ".")
+      }
+      ++this.loadVersions[type]
+      this.collections[type] = this.collections[type].filter((item) => item.id !== route.id)
+      this.discardDraft()
+      this.renderSubmitters()
+      this.selectionTarget.textContent = "Deleted " + type + ": " + route.name
+      this.showDrawer("list")
+    } catch (error) {
+      this.showFormError(error.message)
+    } finally {
+      this.isSaving = false
+      this.formTarget.removeAttribute("aria-busy")
+      this.renderRoleButtons()
+    }
   }
 
   clearFormError() {
