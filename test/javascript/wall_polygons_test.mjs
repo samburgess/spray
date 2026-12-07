@@ -67,3 +67,31 @@ test("moving a touch cancels its long press", () => {
   assert.equal(controller.longPress, null)
   assert.equal(fired, false)
 })
+
+test("deleting a selected polygon removes it after a successful request", async () => {
+  const controller = editor([[0, 0], [80, 0], [0, 80]])
+  controller.urlTemplateValue = "/walls/vw-spray/holds/__hold__"
+  controller.deletePolygonTarget = { disabled: false }
+  let removed = false
+  controller.group = { remove() { removed = true } }
+  controller.svgTarget = { querySelectorAll: () => [] }
+  const previousWindow = globalThis.window
+  const previousDocument = globalThis.document
+  const previousFetch = globalThis.fetch
+  let request
+  globalThis.window = { confirm: () => true }
+  globalThis.document = { querySelector: () => ({ content: "csrf" }) }
+  globalThis.fetch = async (url, options) => { request = { url, ...options }; return { ok: true } }
+  try {
+    await controller.deletePolygon()
+    assert.equal(request.url, "/walls/vw-spray/holds/H0001")
+    assert.equal(request.method, "DELETE")
+    assert.equal(removed, true)
+    assert.equal(controller.group, null)
+    assert.equal(controller.deletePolygonTarget.disabled, true)
+  } finally {
+    globalThis.window = previousWindow
+    globalThis.document = previousDocument
+    globalThis.fetch = previousFetch
+  }
+})

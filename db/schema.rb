@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_230000) do
   create_table "ascents", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "route_type", null: false
@@ -80,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_220000) do
     t.string "wall_id", null: false
     t.string "hold_id", null: false
     t.json "polygon", null: false
+    t.boolean "deleted", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["wall_id", "hold_id"], name: "index_wall_hold_edits_on_wall_id_and_hold_id", unique: true
