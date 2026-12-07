@@ -8,7 +8,7 @@ Rails.application.routes.draw do
 
   resources :walls, only: %i[index show update] do
     post "holds", to: "wall_holds#create", defaults: { format: :json }, as: :new_hold_polygon
-    resources :holds, controller: :wall_holds, only: :update, defaults: { format: :json }
+    resources :holds, controller: :wall_holds, only: %i[update destroy], defaults: { format: :json }
     resources :wall_admins, only: %i[create destroy]
     get "map", on: :member, defaults: { format: :json }
     resources :boulders, only: %i[index show create update destroy]

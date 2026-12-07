@@ -23,19 +23,28 @@ class Wall
     @map_path = Rails.root.join("data/walls", entry.fetch("map"))
     @document = JSON.parse(map_path.read)
     validate_map!
-    edits = WallHoldEdit.where(wall_id: id).pluck(:hold_id, :polygon).to_h
+    edits = WallHoldEdit.where(wall_id: id).pluck(:hold_id, :polygon, :deleted).to_h do |hold_id, polygon, deleted|
+      [ hold_id, { polygon: polygon, deleted: deleted } ]
+    end
     @edited_map = false
-    document.fetch("holds").each do |hold|
-      if (polygon = edits[hold.fetch("id")])
-        hold["polygon"] = polygon
+    document.fetch("holds").reject! do |hold|
+      edit = edits[hold.fetch("id")]
+      next false unless edit
+
+      @edited_map = true
+      if edit[:deleted]
+        true
+      else
+        hold["polygon"] = edit[:polygon]
         hold.delete("bbox_xyxy")
-        @edited_map = true
+        false
       end
     end
-    edits.each do |hold_id, polygon|
+    edits.each do |hold_id, edit|
+      next if edit[:deleted]
       next if document.fetch("holds").any? { |hold| hold.fetch("id") == hold_id }
 
-      document.fetch("holds") << { "id" => hold_id, "polygon" => polygon }
+      document.fetch("holds") << { "id" => hold_id, "polygon" => edit[:polygon] }
       @edited_map = true
     end
     document["hold_count"] = document.fetch("holds").size
@@ -70,7 +79,8 @@ class Wall
   end
 
   def next_hold_id
-    format("H%04d", holds.map { |hold| hold.id.delete_prefix("H").to_i }.max.to_i + 1)
+    ids = holds.map(&:id) + WallHoldEdit.where(wall_id: id).pluck(:hold_id)
+    format("H%04d", ids.map { |hold_id| hold_id.delete_prefix("H").to_i }.max.to_i + 1)
   end
 
   private

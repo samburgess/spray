@@ -33,6 +33,20 @@ class WallHoldsController < ApplicationController
     end
   end
 
+  def destroy
+    wall = Wall.find(params[:wall_id])
+    return head :forbidden unless current_user&.admin_of?(wall)
+
+    hold = wall.holds.find { |item| item.id == params[:id] }
+    return head :not_found unless hold
+
+    WallHoldEdit.upsert(
+      { wall_id: wall.id, hold_id: hold.id, polygon: hold.polygon, deleted: true },
+      unique_by: %i[wall_id hold_id]
+    )
+    head :no_content
+  end
+
   private
 
   def not_found
