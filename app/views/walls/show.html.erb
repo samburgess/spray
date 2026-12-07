@@ -57,6 +57,7 @@
   <% if current_user&.admin_of?(@wall) %>
     <div class="polygon-editor-toolbar" hidden data-wall-polygons-target="toolbar">
       <p class="polygon-editor-status" role="status" aria-live="polite" data-wall-polygons-target="status">Select a hold to edit its vertices.</p>
+      <button type="button" class="drawer-secondary-button px-4" aria-pressed="false" data-wall-map-target="outlinesToggle" data-action="wall-map#toggleOutlines">Show outlines</button>
       <button type="button" class="drawer-secondary-button px-4" data-action="wall-polygons#cancel">Discard changes</button>
       <button type="button" class="drawer-secondary-button px-4" data-action="wall-polygons#undoPoint">Undo point</button>
       <button type="button" class="drawer-primary-button px-4" disabled data-wall-polygons-target="save" data-action="wall-polygons#save">Save polygon</button>
