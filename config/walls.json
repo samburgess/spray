@@ -1,3 +1,4 @@
 [
-  {"id": "vw-spray", "name": "VW Spray", "map": "vw-spray.json", "image": "/walls/vw-spray/IMG_3277.jpeg"}
+  {"id": "vw-spray", "name": "VW Spray", "map": "vw-spray.json", "image": "/walls/vw-spray/IMG_3277.jpeg"},
+  {"id": "spray-wall-2", "name": "VW 40", "map": "spray-wall-2.json", "image": "/walls/spray-wall-2/photo.jpeg"}
 ]

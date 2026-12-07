@@ -43,6 +43,22 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Alex Updated", User.find_by!(uid: "google-user-123").name
   end
 
+  test "grants VW 40 to its initial admin on signup and respects later revocation" do
+    sign_in_as_google(email: "SABurgess239@gmail.com")
+    user = User.find_by!(uid: "google-user-123")
+    assert_equal [ "spray-wall-2" ], user.wall_admins.pluck(:wall_id)
+    assert_equal "VW 40", Wall.find("spray-wall-2").name
+
+    user.wall_admins.find_by!(wall_id: "spray-wall-2").destroy!
+    delete logout_url
+    sign_in_as_google(email: "saburgess239@gmail.com")
+    assert_empty user.wall_admins.reload
+
+    delete logout_url
+    sign_in_as_google(uid: "another-user")
+    assert_empty User.find_by!(uid: "another-user").wall_admins
+  end
+
   test "does not accept an external return destination" do
     get login_url(return_to: "//evil.example")
     sign_in_as_google
