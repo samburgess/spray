@@ -122,12 +122,6 @@ export default class extends Controller {
     this.renderDraft()
   }
 
-  undoPoint() {
-    if (!this.active || this.saving || this.mode !== "add") return
-    this.points.pop()
-    this.renderDraft()
-  }
-
   renderDraft() {
     this.svgTarget.querySelectorAll(".new-polygon-draft, .new-polygon-dot").forEach((node) => node.remove())
     if (this.points.length) {
