@@ -1,6 +1,19 @@
 class WallHoldsController < ApplicationController
   rescue_from Wall::NotFound, with: :not_found
 
+  def create
+    wall = Wall.find(params[:wall_id])
+    return head :forbidden unless current_user&.admin_of?(wall)
+
+    edit = WallHoldEdit.new(wall_id: wall.id, hold_id: wall.next_hold_id, polygon: params[:polygon])
+    if edit.valid?
+      edit.save!
+      render json: { id: edit.hold_id, polygon: edit.polygon }, status: :created
+    else
+      render json: { errors: edit.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   def update
     wall = Wall.find(params[:wall_id])
     return head :forbidden unless current_user&.admin_of?(wall)

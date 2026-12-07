@@ -24,6 +24,7 @@ test("mobile drawer actions never move focus automatically", () => {
     map.cancelDraft()
 
     const settings = new WallSettings()
+    settings.element = { classList: { contains: () => false } }
     let expanded = "false"
     settings.dispatch = () => {}
     settings.drawerTarget = {
