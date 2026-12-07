@@ -6,7 +6,9 @@ class WallHoldEdit < ApplicationRecord
 
   def valid_polygon_for_wall
     wall = Wall.find(wall_id)
-    errors.add(:hold_id, "does not exist") unless wall.holds.any? { |hold| hold.id == hold_id }
+    unless wall.holds.any? { |hold| hold.id == hold_id } || hold_id == wall.next_hold_id
+      errors.add(:hold_id, "does not exist")
+    end
     unless wall.valid_polygon?(polygon) && polygon.size <= 1000
       errors.add(:polygon, "must have 3 to 1,000 valid vertices inside the image")
     end

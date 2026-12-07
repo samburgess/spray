@@ -4,7 +4,7 @@ const SVG_NS = "http://www.w3.org/2000/svg"
 
 export default class extends Controller {
   static targets = ["svg", "toolbar", "status", "save"]
-  static values = { urlTemplate: String, width: Number, height: Number }
+  static values = { urlTemplate: String, createUrl: String, width: Number, height: Number }
 
   connect() {
     this.active = false
@@ -25,18 +25,23 @@ export default class extends Controller {
     document.removeEventListener("keydown", this.onKeydown)
   }
 
-  start() {
+  start() { this.startMode("edit") }
+  add() { this.startMode("add") }
+
+  startMode(mode) {
     if (this.active) return
     this.active = true
+    this.mode = mode
+    this.points = []
     this.element.classList.add("is-polygon-editing")
     this.toolbarTarget.hidden = false
-    this.statusTarget.textContent = "Select a hold to edit its vertices."
+    this.statusTarget.textContent = mode === "add" ? "Click the wall to place at least three vertices." : "Select a hold to edit its vertices."
     this.saveTarget.disabled = true
     this.dispatch("started")
   }
 
   selectHold(event) {
-    if (!this.active || event.target.closest(".vertex-handle")) return
+    if (!this.active || this.mode !== "edit" || event.target.closest(".vertex-handle")) return
     event.preventDefault()
     const group = event.currentTarget
     if (this.group === group) return
@@ -87,6 +92,40 @@ export default class extends Controller {
       this.dots.push(dot)
     })
     this.resizeHandles()
+  }
+
+  addPoint(event) {
+    if (!this.active || this.mode !== "add" || this.saving || this.drag) return
+    if (event.target.closest(".vertex-handle, .vertex-dot")) return
+    const [x, y] = this.imagePoint(event)
+    this.points.push([Math.round(Math.max(0, Math.min(this.widthValue, x))), Math.round(Math.max(0, Math.min(this.heightValue, y)))])
+    this.renderDraft()
+  }
+
+  undoPoint() {
+    if (!this.active || this.saving || this.mode !== "add") return
+    this.points.pop()
+    this.renderDraft()
+  }
+
+  renderDraft() {
+    this.svgTarget.querySelectorAll(".new-polygon-draft, .new-polygon-dot").forEach((node) => node.remove())
+    if (this.points.length) {
+      const polygon = document.createElementNS(SVG_NS, "polygon")
+      polygon.setAttribute("class", "new-polygon-draft")
+      polygon.setAttribute("points", this.points.map((point) => point.join(",")).join(" "))
+      this.svgTarget.append(polygon)
+      this.points.forEach(([x, y]) => {
+        const dot = document.createElementNS(SVG_NS, "circle")
+        dot.setAttribute("class", "new-polygon-dot")
+        dot.setAttribute("cx", x)
+        dot.setAttribute("cy", y)
+        dot.setAttribute("r", 7)
+        this.svgTarget.append(dot)
+      })
+    }
+    this.saveTarget.disabled = this.points.length < 3
+    this.statusTarget.textContent = `${this.points.length} vertices. ${this.points.length < 3 ? "Add at least three." : "Save this polygon or add more points."}`
   }
 
   resizeHandles() {
@@ -161,13 +200,13 @@ export default class extends Controller {
   }
 
   async save() {
-    if (!this.active || !this.dirty || this.saving || this.drag) return
+    if (!this.active || this.saving || this.drag || (this.mode === "edit" ? !this.dirty : this.points.length < 3)) return
     this.saving = true
     this.saveTarget.disabled = true
-    this.statusTarget.textContent = `Saving hold ${this.holdId}…`
+    this.statusTarget.textContent = this.mode === "edit" ? `Saving hold ${this.holdId}…` : "Saving polygon…"
     try {
-      const response = await fetch(this.urlTemplateValue.replace("__hold__", this.holdId), {
-        method: "PATCH",
+      const response = await fetch(this.mode === "edit" ? this.urlTemplateValue.replace("__hold__", this.holdId) : this.createUrlValue, {
+        method: this.mode === "edit" ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || "" },
         body: JSON.stringify({ polygon: this.points })
       })
@@ -175,7 +214,16 @@ export default class extends Controller {
         const result = await response.json().catch(() => null)
         throw new Error(result?.errors?.join(" ") || "Could not save the polygon.")
       }
-      this.finish()
+      const saved = await response.json()
+      if (this.mode === "add") this.appendHold(saved)
+      this.group?.classList.remove("is-polygon-selected")
+      this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
+      this.group = null
+      this.holdId = null
+      this.points = []
+      this.dirty = false
+      if (this.mode === "add") this.renderDraft()
+      this.statusTarget.textContent = `Saved ${saved.id}. ${this.mode === "add" ? "Add another polygon" : "Select another hold"} or click Done.`
     } catch (error) {
       this.statusTarget.textContent = error.message
       this.saveTarget.disabled = false
@@ -190,11 +238,51 @@ export default class extends Controller {
       this.points = this.originalPoints.map((point) => [...point])
       this.updatePolygon()
     }
+    this.group?.classList.remove("is-polygon-selected")
+    this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
+    this.group = null
+    this.holdId = null
+    this.points = []
+    this.dirty = false
+    if (this.mode === "add") this.renderDraft()
+    this.saveTarget.disabled = true
+    this.statusTarget.textContent = this.mode === "add" ? "Click the wall to place vertices." : "Select a hold to edit its vertices."
+  }
+
+  appendHold({ id, polygon }) {
+    const group = document.createElementNS(SVG_NS, "g")
+    group.setAttribute("class", "hold-group")
+    group.setAttribute("role", "button")
+    group.setAttribute("tabindex", "0")
+    group.setAttribute("aria-label", `Hold ${id}`)
+    group.setAttribute("aria-pressed", "false")
+    group.setAttribute("data-wall-map-target", "hold")
+    group.setAttribute("data-hold-key", id)
+    group.setAttribute("data-action", "click->wall-map#select keydown.enter->wall-map#select keydown.space->wall-map#select click->wall-polygons#selectHold keydown.enter->wall-polygons#selectHold keydown.space->wall-polygons#selectHold")
+    const shape = document.createElementNS(SVG_NS, "polygon")
+    shape.setAttribute("class", "hold-polygon")
+    shape.setAttribute("vector-effect", "non-scaling-stroke")
+    shape.setAttribute("points", polygon.map((point) => point.join(",")).join(" "))
+    const label = document.createElementNS(SVG_NS, "text")
+    label.setAttribute("class", "hold-label")
+    label.setAttribute("text-anchor", "middle")
+    label.setAttribute("dominant-baseline", "central")
+    label.setAttribute("x", polygon.reduce((sum, point) => sum + point[0], 0) / polygon.length)
+    label.setAttribute("y", polygon.reduce((sum, point) => sum + point[1], 0) / polygon.length)
+    label.textContent = id.slice(1)
+    group.append(shape, label)
+    this.svgTarget.append(group)
+  }
+
+  done() {
+    if (!this.active || this.saving) return
+    this.cancel()
     this.finish()
   }
 
   finish() {
     this.active = false
+    this.mode = null
     this.drag = null
     this.element.classList.remove("is-polygon-editing")
     this.group?.classList.remove("is-polygon-selected")

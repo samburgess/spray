@@ -28,9 +28,17 @@ class Wall
     document.fetch("holds").each do |hold|
       if (polygon = edits[hold.fetch("id")])
         hold["polygon"] = polygon
+        hold.delete("bbox_xyxy")
         @edited_map = true
       end
     end
+    edits.each do |hold_id, polygon|
+      next if document.fetch("holds").any? { |hold| hold.fetch("id") == hold_id }
+
+      document.fetch("holds") << { "id" => hold_id, "polygon" => polygon }
+      @edited_map = true
+    end
+    document["hold_count"] = document.fetch("holds").size
     @holds = document.fetch("holds").map { |hold| Hold.new(hold) }
   end
 
@@ -59,6 +67,10 @@ class Wall
       point.is_a?(Array) && point.size == 2 && point.all? { |n| n.is_a?(Numeric) && n.finite? } &&
         point[0].between?(0, image_width) && point[1].between?(0, image_height)
     end
+  end
+
+  def next_hold_id
+    format("H%04d", holds.map { |hold| hold.id.delete_prefix("H").to_i }.max.to_i + 1)
   end
 
   private

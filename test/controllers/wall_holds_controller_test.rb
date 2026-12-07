@@ -33,6 +33,35 @@ class WallHoldsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, WallHoldEdit.where(wall_id: @wall.id, hold_id: @hold.id).count
   end
 
+  test "wall admin can add a polygon and use it in the wall map" do
+    sign_in_as_google
+    WallAdmin.create!(wall_id: @wall.id, user: User.find_by!(email: "alex@example.com"))
+    vertices = [ [ 10, 10 ], [ 50, 10 ], [ 30, 50 ] ]
+    original_count = @wall.holds.size
+
+    post wall_new_hold_polygon_path(@wall.id), params: { polygon: vertices }, as: :json
+    assert_response :created
+    hold_id = response.parsed_body.fetch("id")
+    assert_equal vertices, response.parsed_body.fetch("polygon")
+    assert_equal original_count + 1, Wall.find(@wall.id).holds.size
+
+    get wall_path(@wall.id)
+    assert_select "g[data-hold-key=?] polygon[points='10,10 50,10 30,50']", hold_id
+    get map_wall_path(@wall.id)
+    assert_equal original_count + 1, response.parsed_body.fetch("hold_count")
+    assert_equal vertices, response.parsed_body.fetch("holds").last.fetch("polygon")
+  end
+
+  test "adding polygons requires admin access and valid points" do
+    post wall_new_hold_polygon_path(@wall.id), params: { polygon: @polygon }, as: :json
+    assert_response :forbidden
+
+    sign_in_as_google
+    WallAdmin.create!(wall_id: @wall.id, user: User.find_by!(email: "alex@example.com"))
+    post wall_new_hold_polygon_path(@wall.id), params: { polygon: [ [ 0, 0 ], [ 1, 1 ] ] }, as: :json
+    assert_response :unprocessable_entity
+  end
+
   test "only wall admins can edit polygons" do
     patch wall_hold_url(@wall.id, @hold.id), params: { polygon: @polygon }, as: :json
     assert_response :forbidden
