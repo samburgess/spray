@@ -341,6 +341,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 .route-ascent-error { color: #fca5a5; font-size: 13px; }
 
 .is-polygon-editing .hold-group { cursor: crosshair; }
+.is-polygon-editing .wall-overlay { pointer-events: all; }
 .is-polygon-editing .hold-group.is-polygon-selected .hold-polygon { fill: rgb(74 222 128 / .18); stroke: #4ade80; stroke-width: 3; }
 .vertex-handle { fill: rgb(74 222 128 / .001); cursor: grab; touch-action: none; }
 .vertex-handle:focus-visible { outline: none; stroke: #fff; stroke-width: 6; }
@@ -348,6 +349,10 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 .new-polygon-draft { fill: rgb(250 204 21 / .2); stroke: #facc15; stroke-width: 3; pointer-events: none; }
 .new-polygon-dot { fill: #facc15; stroke: #0b0b0d; stroke-width: 2; pointer-events: none; }
 .is-polygon-editing .wall-overlay { cursor: crosshair; }
+.vertex-menu { position: fixed; z-index: 36; padding: 5px; border: 1px solid rgb(255 255 255 / .25); border-radius: 10px; background: #17171b; box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+.vertex-menu[hidden], .vertex-menu button[hidden] { display: none; }
+.vertex-menu button { min-height: 40px; padding: 8px 14px; border-radius: 6px; color: white; font-size: 14px; }
+.vertex-menu button:hover, .vertex-menu button:focus-visible { background: rgb(255 255 255 / .15); }
 .polygon-editor-toolbar { position: fixed; right: 18px; bottom: 18px; z-index: 35; display: flex; max-width: min(620px, calc(100vw - 36px)); align-items: center; gap: 10px; padding: 12px; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; background: #17171b; box-shadow: 0 12px 35px rgb(0 0 0 / .4); }
 .polygon-editor-toolbar[hidden] { display: none; }
 .polygon-editor-status { min-width: 0; flex: 1; color: #e4e4e7; font-size: 13px; }

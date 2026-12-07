@@ -3,19 +3,29 @@ import { Controller } from "@hotwired/stimulus"
 const SVG_NS = "http://www.w3.org/2000/svg"
 
 export default class extends Controller {
-  static targets = ["svg", "toolbar", "status", "save"]
+  static targets = ["svg", "toolbar", "status", "save", "vertexMenu", "addVertexButton", "deleteVertexButton"]
   static values = { urlTemplate: String, createUrl: String, width: Number, height: Number }
 
   connect() {
     this.active = false
     this.drag = null
+    this.longPress = null
     this.onPointerMove = (event) => this.pointerMove(event)
     this.onPointerEnd = (event) => this.pointerEnd(event)
+    this.onOutsidePointerDown = (event) => { if (!this.vertexMenuTarget.contains(event.target)) this.hideVertexMenu() }
+    this.onSuppressedClick = (event) => {
+      if (!this.suppressClickUntil || Date.now() > this.suppressClickUntil) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      this.suppressClickUntil = null
+    }
     this.onKeydown = (event) => { if (event.key === "Escape" && this.active) this.cancel() }
     window.addEventListener("pointermove", this.onPointerMove)
     window.addEventListener("pointerup", this.onPointerEnd)
     window.addEventListener("pointercancel", this.onPointerEnd)
     document.addEventListener("keydown", this.onKeydown)
+    document.addEventListener("pointerdown", this.onOutsidePointerDown)
+    this.svgTarget.addEventListener("click", this.onSuppressedClick, true)
   }
 
   disconnect() {
@@ -23,6 +33,9 @@ export default class extends Controller {
     window.removeEventListener("pointerup", this.onPointerEnd)
     window.removeEventListener("pointercancel", this.onPointerEnd)
     document.removeEventListener("keydown", this.onKeydown)
+    document.removeEventListener("pointerdown", this.onOutsidePointerDown)
+    this.svgTarget.removeEventListener("click", this.onSuppressedClick, true)
+    this.clearLongPress()
   }
 
   start() { this.startMode("edit") }
@@ -37,6 +50,7 @@ export default class extends Controller {
     this.toolbarTarget.hidden = false
     this.statusTarget.textContent = mode === "add" ? "Click the wall to place at least three vertices." : "Select a hold to edit its vertices."
     this.saveTarget.disabled = true
+    this.hideVertexMenu()
     this.dispatch("started")
   }
 
@@ -50,6 +64,7 @@ export default class extends Controller {
       return
     }
     this.group?.classList.remove("is-polygon-selected")
+    this.hideVertexMenu()
     this.group = group
     this.group.classList.add("is-polygon-selected")
     this.holdId = group.dataset.holdKey
@@ -57,7 +72,7 @@ export default class extends Controller {
     this.originalPoints = this.points.map((point) => [...point])
     this.dirty = false
     this.saveTarget.disabled = true
-    this.statusTarget.textContent = `Hold ${this.holdId}: drag a green vertex. Arrow keys also move a focused vertex.`
+    this.statusTarget.textContent = `Hold ${this.holdId}: drag vertices; double-click or long-press to add or delete one.`
     this.renderHandles()
   }
 
@@ -142,6 +157,8 @@ export default class extends Controller {
     if (event.button !== 0 || !this.active || this.saving || this.drag) return
     event.preventDefault()
     event.stopPropagation()
+    this.hideVertexMenu()
+    if (this.mode === "edit") this.beginLongPress(event)
     const index = Number(event.currentTarget.dataset.index)
     const [x, y] = this.imagePoint(event)
     const [vertexX, vertexY] = this.points[index]
@@ -150,6 +167,10 @@ export default class extends Controller {
   }
 
   pointerMove(event) {
+    if (this.longPress?.pointerId === event.pointerId) {
+      if (Math.hypot(event.clientX - this.longPress.x, event.clientY - this.longPress.y) <= 8) return
+      this.clearLongPress()
+    }
     if (!this.drag || event.pointerId !== this.drag.pointerId) return
     event.preventDefault()
     const [x, y] = this.imagePoint(event)
@@ -158,8 +179,100 @@ export default class extends Controller {
   }
 
   pointerEnd(event) {
+    if (this.longPress?.pointerId === event.pointerId) this.clearLongPress()
     if (!this.drag || event.pointerId !== this.drag.pointerId) return
     this.drag = null
+  }
+
+  pressOnSvg(event) {
+    if (!this.active || this.mode !== "edit" || !this.group || this.saving || event.pointerType !== "touch" || event.target.closest(".vertex-handle")) return
+    if (!event.isPrimary) { this.clearLongPress(); return }
+    this.hideVertexMenu()
+    this.beginLongPress(event)
+  }
+
+  beginLongPress(event) {
+    if (event.pointerType !== "touch" || event.isPrimary === false) return
+    this.clearLongPress()
+    const target = event.target
+    const x = event.clientX
+    const y = event.clientY
+    this.longPress = { pointerId: event.pointerId, x, y, timer: setTimeout(() => {
+      this.longPress = null
+      this.drag = null
+      this.showVertexAction(target, x, y)
+      this.suppressClickUntil = Date.now() + 700
+    }, 500) }
+  }
+
+  clearLongPress() {
+    if (this.longPress) clearTimeout(this.longPress.timer)
+    this.longPress = null
+  }
+
+  doubleClick(event) {
+    if (!this.active || this.mode !== "edit" || !this.group || this.saving || event.target.closest(".vertex-menu")) return
+    event.preventDefault()
+    this.showVertexAction(event.target, event.clientX, event.clientY)
+  }
+
+  preventContextMenu(event) {
+    if (this.active) event.preventDefault()
+  }
+
+  showVertexAction(target, clientX, clientY) {
+    if (!this.active || this.mode !== "edit" || !this.group || this.saving) return
+    const handle = target.closest(".vertex-handle")
+    const index = handle ? Number(handle.dataset.index) : null
+    if (index !== null && this.points.length <= 3) {
+      this.statusTarget.textContent = "A polygon needs at least three vertices."
+      return
+    }
+    this.vertexAction = { index, point: index === null ? this.imagePoint({ clientX, clientY }) : null }
+    this.addVertexButtonTarget.hidden = index !== null
+    this.deleteVertexButtonTarget.hidden = index === null
+    this.vertexMenuTarget.hidden = false
+    const rect = this.vertexMenuTarget.getBoundingClientRect()
+    this.vertexMenuTarget.style.left = `${Math.max(8, Math.min(clientX, window.innerWidth - rect.width - 8))}px`
+    this.vertexMenuTarget.style.top = `${Math.max(8, Math.min(clientY, window.innerHeight - rect.height - 8))}px`
+    this.vertexMenuTarget.querySelector("button:not([hidden])").focus()
+  }
+
+  hideVertexMenu() {
+    if (this.vertexMenuTarget) this.vertexMenuTarget.hidden = true
+    this.vertexAction = null
+  }
+
+  addVertex() {
+    if (!this.vertexAction || this.vertexAction.index !== null) return
+    const [x, y] = this.vertexAction.point
+    const point = [Math.round(Math.max(0, Math.min(this.widthValue, x)) * 100) / 100, Math.round(Math.max(0, Math.min(this.heightValue, y)) * 100) / 100]
+    let nearest = 0
+    let distance = Infinity
+    this.points.forEach(([ax, ay], index) => {
+      const [bx, by] = this.points[(index + 1) % this.points.length]
+      const lengthSquared = (bx - ax) ** 2 + (by - ay) ** 2
+      const t = lengthSquared ? Math.max(0, Math.min(1, ((point[0] - ax) * (bx - ax) + (point[1] - ay) * (by - ay)) / lengthSquared)) : 0
+      const squared = (point[0] - ax - t * (bx - ax)) ** 2 + (point[1] - ay - t * (by - ay)) ** 2
+      if (squared < distance) { distance = squared; nearest = index }
+    })
+    this.points.splice(nearest + 1, 0, point)
+    this.vertexChanged()
+  }
+
+  deleteVertex() {
+    if (!this.vertexAction || this.vertexAction.index === null || this.points.length <= 3) return
+    this.points.splice(this.vertexAction.index, 1)
+    this.vertexChanged()
+  }
+
+  vertexChanged() {
+    this.hideVertexMenu()
+    this.updatePolygon()
+    this.renderHandles()
+    this.dirty = JSON.stringify(this.points) !== JSON.stringify(this.originalPoints)
+    this.saveTarget.disabled = !this.dirty
+    this.statusTarget.textContent = `Unsaved changes to hold ${this.holdId}.`
   }
 
   keydownHandle(event) {
@@ -201,6 +314,7 @@ export default class extends Controller {
 
   async save() {
     if (!this.active || this.saving || this.drag || (this.mode === "edit" ? !this.dirty : this.points.length < 3)) return
+    this.hideVertexMenu()
     this.saving = true
     this.saveTarget.disabled = true
     this.statusTarget.textContent = this.mode === "edit" ? `Saving hold ${this.holdId}…` : "Saving polygon…"
@@ -234,6 +348,8 @@ export default class extends Controller {
 
   cancel() {
     if (!this.active || this.saving) return
+    this.clearLongPress()
+    this.hideVertexMenu()
     if (this.group && this.dirty) {
       this.points = this.originalPoints.map((point) => [...point])
       this.updatePolygon()
@@ -281,6 +397,8 @@ export default class extends Controller {
   }
 
   finish() {
+    this.clearLongPress()
+    this.hideVertexMenu()
     this.active = false
     this.mode = null
     this.drag = null
