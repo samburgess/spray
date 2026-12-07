@@ -58,8 +58,10 @@ export default class extends Controller {
 
   toggleOutlines() {
     const visible = this.element.classList.toggle("outlines-hidden") === false
-    this.outlinesToggleTarget.setAttribute("aria-pressed", String(visible))
-    this.outlinesToggleTarget.textContent = visible ? "Hide outlines" : "Show outlines"
+    this.outlinesToggleTargets.forEach((button) => {
+      button.setAttribute("aria-pressed", String(visible))
+      button.textContent = visible ? "Hide outlines" : "Show outlines"
+    })
   }
 
   emptyDraft() {
