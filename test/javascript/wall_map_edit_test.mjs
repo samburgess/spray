@@ -13,16 +13,61 @@ test("clicking the selected route clears its preview", () => {
   controller.selectionTarget = {}
   controller.renderHolds = () => {}
   controller.renderList = () => {}
-  controller.closeDrawers = () => {}
+  let closed = false
+  controller.closeDrawers = () => { closed = true }
   const event = { currentTarget: { dataset: { routeId: "5" } } }
 
   controller.previewRoute(event)
   assert.equal(controller.selectedRouteId, 5)
   assert.equal(controller.selectionTarget.textContent, "Selected boulder: Original")
+  assert.equal(closed, false)
 
   controller.previewRoute(event)
   assert.equal(controller.selectedRouteId, null)
   assert.equal(controller.selectionTarget.textContent, "No hold selected.")
+  assert.equal(closed, false)
+})
+
+test("deleting an edited boulder removes it and returns to the list", async () => {
+  const controller = new WallMap()
+  const route = { id: 5, name: "Original", editable: true }
+  controller.routeType = "boulder"
+  controller.collections = { boulder: [route], circuit: [] }
+  controller.loadVersions = { boulder: 0, circuit: 0 }
+  controller.bouldersUrlValue = "/walls/vw-spray/boulders"
+  controller.editingRouteId = 5
+  controller.selectionTarget = {}
+  controller.formTarget = { setAttribute() {}, removeAttribute() {} }
+  controller.clearFormError = () => {}
+  controller.renderRoleButtons = () => {}
+  controller.renderSubmitters = () => {}
+  controller.discardDraft = () => { controller.editingRouteId = null }
+  let drawer
+  controller.showDrawer = (name) => { drawer = name }
+  const previousDocument = globalThis.document
+  const previousWindow = globalThis.window
+  const previousFetch = globalThis.fetch
+  let request
+  globalThis.document = { querySelector: () => ({ content: "csrf" }) }
+  globalThis.window = { confirm: () => true }
+  globalThis.fetch = async (url, options) => {
+    request = { url, ...options }
+    return { ok: true }
+  }
+  try {
+    await controller.deleteRoute()
+    assert.equal(request.url, "/walls/vw-spray/boulders/5")
+    assert.equal(request.method, "DELETE")
+    assert.equal(request.headers["X-CSRF-Token"], "csrf")
+    assert.deepEqual(controller.collections.boulder, [])
+    assert.equal(controller.editingRouteId, null)
+    assert.equal(controller.selectionTarget.textContent, "Deleted boulder: Original")
+    assert.equal(drawer, "list")
+  } finally {
+    globalThis.document = previousDocument
+    globalThis.window = previousWindow
+    globalThis.fetch = previousFetch
+  }
 })
 
 test("editing loads existing boulder roles into a separate draft", () => {

@@ -1,6 +1,6 @@
 <% content_for :title, "#{@wall.name} · Spray" %>
 
-<section class="wall-canvas" aria-label="<%= @wall.name %> hold map" data-controller="wall-map wall-zoom<%= ' wall-settings wall-polygons' if current_user&.admin_of?(@wall) %>" data-action="wall-settings:open->wall-map#closeDrawers wall-map:drawer-open->wall-settings#close wall-polygons:started->wall-settings#close wall-polygons:started->wall-map#preparePolygonEditing wall-zoom:change->wall-polygons#resizeHandles"<% if current_user&.admin_of?(@wall) %> data-wall-polygons-url-template-value="<%= wall_hold_path(@wall.id, "__hold__") %>" data-wall-polygons-create-url-value="<%= wall_new_hold_polygon_path(@wall.id) %>" data-wall-polygons-width-value="<%= @wall.image_width %>" data-wall-polygons-height-value="<%= @wall.image_height %>"<% end %> data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>" data-wall-map-circuits-url-value="<%= wall_circuits_path(@wall.id) %>" data-wall-map-boulder-grades-value="<%= Boulder::GRADES.to_json %>" data-wall-map-circuit-grades-value="<%= Circuit::GRADES.to_json %>">
+<section class="wall-canvas outlines-hidden" aria-label="<%= @wall.name %> hold map" data-controller="wall-map wall-zoom<%= ' wall-settings wall-polygons' if current_user&.admin_of?(@wall) %>" data-action="wall-settings:open->wall-map#closeDrawers wall-map:drawer-open->wall-settings#close wall-polygons:started->wall-settings#close wall-polygons:started->wall-map#preparePolygonEditing wall-zoom:change->wall-polygons#resizeHandles"<% if current_user&.admin_of?(@wall) %> data-wall-polygons-url-template-value="<%= wall_hold_path(@wall.id, "__hold__") %>" data-wall-polygons-create-url-value="<%= wall_new_hold_polygon_path(@wall.id) %>" data-wall-polygons-width-value="<%= @wall.image_width %>" data-wall-polygons-height-value="<%= @wall.image_height %>"<% end %> data-wall-map-boulders-url-value="<%= wall_boulders_path(@wall.id) %>" data-wall-map-circuits-url-value="<%= wall_circuits_path(@wall.id) %>" data-wall-map-boulder-grades-value="<%= Boulder::GRADES.to_json %>" data-wall-map-circuit-grades-value="<%= Circuit::GRADES.to_json %>">
   <p class="sr-only" role="status" aria-live="polite" data-wall-map-target="selection">No hold selected.</p>
 
   <button type="button" class="drawer-trigger drawer-trigger-left" aria-label="Open boulders and circuits" aria-expanded="false" aria-controls="boulders-drawer" data-wall-map-target="listToggle" data-action="wall-map#openList">
@@ -48,7 +48,7 @@
         <button type="button" aria-label="Zoom out" data-wall-zoom-target="zoomOut" data-action="wall-zoom#zoomOut" disabled>−</button>
         <button type="button" aria-label="Zoom in" data-wall-zoom-target="zoomIn" data-action="wall-zoom#zoomIn">+</button>
       </div>
-      <button type="button" class="outlines-toggle" aria-pressed="true" data-wall-map-target="outlinesToggle" data-action="wall-map#toggleOutlines">Hide outlines</button>
+      <button type="button" class="outlines-toggle" aria-pressed="false" data-wall-map-target="outlinesToggle" data-action="wall-map#toggleOutlines">Show outlines</button>
       <% if current_user&.admin_of?(@wall) %>
         <button type="button" class="wall-widget-edit" aria-label="Edit wall" aria-expanded="false" aria-controls="wall-settings-<%= @wall.id %>" data-wall-settings-target="toggle" data-action="wall-settings#open">Edit wall</button>
       <% end %>
@@ -163,6 +163,7 @@
         <button type="button" class="drawer-secondary-button" data-action="wall-map#cancelDraft">Cancel</button>
         <button type="submit" class="drawer-primary-button" disabled data-wall-map-target="saveButton"><span data-wall-map-target="saveLabel">Save boulder</span></button>
       </div>
+      <button type="button" class="drawer-delete-button" hidden data-wall-map-target="deleteButton" data-action="wall-map#deleteRoute">Delete route</button>
     </form>
   </aside>
   <%= render "settings", wall: @wall, return_to: "show" if current_user&.admin_of?(@wall) %>

@@ -11,7 +11,7 @@ Rails.application.routes.draw do
     resources :holds, controller: :wall_holds, only: :update, defaults: { format: :json }
     resources :wall_admins, only: %i[create destroy]
     get "map", on: :member, defaults: { format: :json }
-    resources :boulders, only: %i[index show create update]
+    resources :boulders, only: %i[index show create update destroy]
     resources :circuits, only: %i[index show create]
     post "boulders/:id/ascents", to: "ascents#create", defaults: { route_type: "Boulder" }, as: :boulder_ascents
     post "circuits/:id/ascents", to: "ascents#create", defaults: { route_type: "Circuit" }, as: :circuit_ascents

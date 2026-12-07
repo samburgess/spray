@@ -1,6 +1,6 @@
 class WallRoutesController < ApplicationController
   before_action :set_wall
-  before_action :require_user, only: %i[create update]
+  before_action :require_user, only: %i[create update destroy]
   rescue_from Wall::NotFound, with: :not_found
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
 
@@ -35,6 +35,16 @@ class WallRoutesController < ApplicationController
     else
       render json: { errors: route.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  def destroy
+    route = route_model.where(wall_id: @wall.id).find(params[:id])
+    unless editable_route?(route)
+      return render json: { errors: [ "You can only delete your own boulders." ] }, status: :forbidden
+    end
+
+    route.destroy!
+    head :no_content
   end
 
   private
