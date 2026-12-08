@@ -243,7 +243,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 
 @media (max-width: 640px) {
   .wall-page-main { padding-inline: 0; }
-  .wall-canvas { place-items: start center; }
+  .wall-canvas { --collapsed-drawer-height: 44px; place-items: start center; }
   .wall-stage { width: min(100vw, calc((var(--wall-viewport-height, 100svh) - 104px) * var(--wall-ratio))); }
   .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 104px); }
   .wall-zoom-controls { display: none; }
@@ -252,6 +252,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   .account-shortcut { right: 12px; }
   .wall-side-widget { top: 64px; right: 12px; }
   .drawer-trigger { top: auto; bottom: 16px; transform: none; }
+  .wall-canvas:has(> .wall-drawer.is-open.is-collapsed) .drawer-trigger { bottom: calc(var(--collapsed-drawer-height) + 16px); }
   .drawer-trigger-left { left: 16px; }
   .drawer-trigger-right { right: 16px; }
   .wall-drawer-right {
@@ -265,7 +266,6 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
     transform: translateY(100%);
   }
   .wall-drawer-right.is-open { transform: translateY(0); }
-  .wall-drawer-right.is-open.is-collapsed { transform: translateY(calc(100% - 44px)); }
   .wall-drawer-left {
     top: auto;
     bottom: 0;
@@ -277,7 +277,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
     transform: translateY(100%);
   }
   .wall-drawer-left.is-open { transform: translateY(0); }
-  .wall-drawer-left.is-open.is-collapsed { transform: translateY(calc(100% - 44px)); }
+  .wall-drawer.is-open.is-collapsed { transform: translateY(calc(100% - var(--collapsed-drawer-height))); }
   .wall-drawer.wall-settings-drawer { top: 0; bottom: 0; height: auto; border-radius: 0; transform: translateX(100%); }
   .wall-drawer.wall-settings-drawer.is-open { transform: translateX(0); }
   .drawer-header.drawer-list-header { display: flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 12px; }
