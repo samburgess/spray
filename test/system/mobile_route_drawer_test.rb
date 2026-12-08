@@ -40,6 +40,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     assert_selector ".wall-canvas.is-add-collapsed"
     sleep 0.3 # Wait for the drawer's slide transition before checking its visible handle.
     assert_in_delta 44, page.evaluate_script('window.innerHeight - document.querySelector("#add-boulder-drawer").getBoundingClientRect().top'), 1
+    assert_controls_above_drawer("#add-boulder-drawer")
 
     find(".drawer-compose-top .drawer-grip").click
     assert_no_selector "#add-boulder-drawer.is-collapsed"
@@ -60,6 +61,7 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     assert_selector "#route-list-scroll[inert]", visible: :all
     sleep 0.3
     assert_in_delta 44, page.evaluate_script('window.innerHeight - document.querySelector("#boulders-drawer").getBoundingClientRect().top'), 1
+    assert_controls_above_drawer("#boulders-drawer")
 
     find(".drawer-list-header .drawer-grip").click
     assert_no_selector "#boulders-drawer.is-collapsed"
@@ -116,5 +118,14 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
     assert_selector "h2", text: "Ascents"
     assert_text "Nice moves"
     assert_no_selector "main form"
+  end
+
+  private
+
+  def assert_controls_above_drawer(selector)
+    drawer_top = find(selector).evaluate_script("this.getBoundingClientRect().top")
+    all(".drawer-trigger", count: 2).each do |button|
+      assert_in_delta 16, drawer_top - button.evaluate_script("this.getBoundingClientRect().bottom"), 1
+    end
   end
 end
