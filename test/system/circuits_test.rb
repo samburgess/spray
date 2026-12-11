@@ -67,6 +67,7 @@ class CircuitsTest < ApplicationSystemTestCase
     visit wall_path("vw-spray")
     find("[data-wall-map-target='listToggle']").click
     assert_text "Existing boulder"
+    assert_selector ".route-filters summary:focus"
     assert_no_text "Open circuit"
     click_button "Circuits", exact: true
     assert_selector ".route-filters:not([open]) summary", text: "Sort & filter"

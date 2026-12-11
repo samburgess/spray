@@ -115,6 +115,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   transition: transform .22s ease, visibility .22s;
 }
 .wall-drawer.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
+.wall-drawer-left.is-open { transition-property: transform; }
 .wall-drawer-left { left: 0; border-right-width: 1px; transform: translateX(-100%); }
 .wall-drawer-right { right: 0; border-left-width: 1px; transform: translateX(100%); }
 .wall-settings-drawer { z-index: 52; }
