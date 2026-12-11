@@ -13,6 +13,12 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Your walls", count: 0
     assert_select "p", text: /Choose a wall/, count: 0
     assert_select "h2", "VW Spray"
+    assert_select "article" do |cards|
+      cards.each do |card|
+        assert_select card, "template[data-wall-preview] img[src][data-turbo-temporary]", count: 1
+        assert_empty card.xpath(".//img[@src and not(ancestor::template or ancestor::noscript)]")
+      end
+    end
     assert_select "a[href=?]", map_wall_path("vw-spray"), count: 0
     assert_select "button", text: "Edit", count: 0
     assert_select "a", text: /Add wall/, count: 0
