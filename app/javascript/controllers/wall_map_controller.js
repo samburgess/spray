@@ -10,7 +10,7 @@ const ROLE_KEYS = {
 export default class extends Controller {
   static targets = [
     "hold", "selection", "outlinesToggle", "backdrop", "listDrawer", "addDrawer", "listToggle", "addToggle",
-    "list", "listCount", "nameFilter", "gradeFilter", "submitterFilter", "sort",
+    "list", "listCount", "filters", "filtersToggle", "nameFilter", "gradeFilter", "submitterFilter", "sort",
     "form", "nameInput", "gradeInput", "formError", "saveButton", "saveLabel", "deleteButton",
     "roleButton", "startCount", "finishCount", "feetCount",
     "typeButton", "composeTypeButton", "listTitle", "feetModeInput",
@@ -166,7 +166,7 @@ export default class extends Controller {
     }
     if (this.isComposing) this.discardDraft()
     this.showDrawer("list")
-    if (!this.isMobileDrawer()) this.nameFilterTarget.focus()
+    if (!this.isMobileDrawer()) this.filtersToggleTarget.focus()
     this.loadRoutes()
   }
 
@@ -198,7 +198,10 @@ export default class extends Controller {
 
   showDrawer(name) {
     if (name === "add") this.setAddCollapsed(false)
-    if (name === "list") this.setListCollapsed(false)
+    if (name === "list") {
+      this.filtersTarget.open = false
+      this.setListCollapsed(false)
+    }
     this.currentDrawer = name
     if (name) this.dispatch("drawer-open")
     const listOpen = name === "list"
@@ -254,7 +257,7 @@ export default class extends Controller {
   startDrawerSwipe(event) {
     if (!this.currentDrawer || !this.isMobileDrawer() || event.touches.length !== 1) return
     const target = event.target
-    if (target.closest("button, input, select, textarea, a") && !target.closest(".drawer-grip")) return
+    if (target.closest("button, input, select, textarea, a, summary") && !target.closest(".drawer-grip")) return
     const scrollArea = target.closest(".drawer-form, .drawer-list-scroll")
     if (scrollArea && scrollArea.scrollTop > 0) return
     this.drawerSwipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY }

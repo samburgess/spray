@@ -82,43 +82,48 @@
     <div id="route-list-scroll" class="drawer-list-scroll" data-wall-map-target="listScroll">
       <div class="route-type-picker">
         <h2 class="sr-only" data-wall-map-target="listTitle">Boulders</h2>
-        <p class="sr-only" data-wall-map-target="listCount">Loading…</p>
         <div class="route-type-tabs" role="group" aria-label="Route list">
           <button type="button" aria-pressed="true" data-route-type="boulder" data-wall-map-target="typeButton" data-action="wall-map#changeType">Boulders</button>
           <button type="button" aria-pressed="false" data-route-type="circuit" data-wall-map-target="typeButton" data-action="wall-map#changeType">Circuits</button>
         </div>
         <button type="button" class="drawer-close" aria-label="Close routes" data-wall-map-target="listClose" data-action="wall-map#closeDrawers">×</button>
       </div>
-      <div class="drawer-filters">
-        <label class="drawer-field">
-          <span>Name</span>
-          <input type="search" autocomplete="off" data-wall-map-target="nameFilter" data-action="input->wall-map#renderList">
-        </label>
-        <div class="grid grid-cols-2 gap-3">
+      <details class="route-filters" data-wall-map-target="filters">
+        <summary data-wall-map-target="filtersToggle">
+          Sort &amp; filter
+          <span data-wall-map-target="listCount">Loading…</span>
+        </summary>
+        <div class="drawer-filters">
           <label class="drawer-field">
-            <span>Grade</span>
-            <select data-wall-map-target="gradeFilter" data-action="change->wall-map#renderList">
-              <option value=""></option>
-              <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
-            </select>
+            <span>Name</span>
+            <input type="search" autocomplete="off" data-wall-map-target="nameFilter" data-action="input->wall-map#renderList">
           </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="drawer-field">
+              <span>Grade</span>
+              <select data-wall-map-target="gradeFilter" data-action="change->wall-map#renderList">
+                <option value=""></option>
+                <% Boulder::GRADES.each do |grade| %><option value="<%= grade %>"><%= grade %></option><% end %>
+              </select>
+            </label>
+            <label class="drawer-field">
+              <span>Submitter</span>
+              <select data-wall-map-target="submitterFilter" data-action="change->wall-map#renderList">
+                <option value="">Everyone</option>
+              </select>
+            </label>
+          </div>
           <label class="drawer-field">
-            <span>Submitter</span>
-            <select data-wall-map-target="submitterFilter" data-action="change->wall-map#renderList">
-              <option value="">Everyone</option>
+            <span>Sort</span>
+            <select data-wall-map-target="sort" data-action="change->wall-map#renderList">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="grade_asc">Grade: easy to hard</option>
+              <option value="grade_desc">Grade: hard to easy</option>
             </select>
           </label>
         </div>
-        <label class="drawer-field">
-          <span>Sort</span>
-          <select data-wall-map-target="sort" data-action="change->wall-map#renderList">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="grade_asc">Grade: easy to hard</option>
-            <option value="grade_desc">Grade: hard to easy</option>
-          </select>
-        </label>
-      </div>
+      </details>
       <div class="drawer-list" data-wall-map-target="list"></div>
     </div>
   </aside>

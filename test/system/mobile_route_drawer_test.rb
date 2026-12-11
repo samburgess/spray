@@ -48,8 +48,16 @@ class MobileRouteDrawerTest < ApplicationSystemTestCase
   end
 
   test "routes drawer scrolls as one sheet and shares its handle row with close" do
+    5.times do |i|
+      Boulder.create!(wall_id: "vw-spray", name: "Route #{i}", grade: "V1", submitter: "Setter", start_hold_ids: %w[H0001])
+    end
     find("[data-wall-map-target='listToggle']").click
     assert_selector "#boulders-drawer.is-open"
+    assert_selector ".route-filters:not([open]) summary", text: "5 boulders"
+    assert_no_field "Name"
+    find(".route-filters summary").click
+    assert_field "Name"
+    assert_field "Sort"
     assert_equal "auto", page.evaluate_script('getComputedStyle(document.querySelector("#route-list-scroll")).overflowY')
     assert_equal "", page.evaluate_script('document.querySelector("[data-wall-map-target=gradeFilter]").selectedOptions[0].textContent')
     assert page.evaluate_script('document.querySelector(".drawer-list-header").getBoundingClientRect().height <= 46')

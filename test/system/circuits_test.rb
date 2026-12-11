@@ -67,8 +67,12 @@ class CircuitsTest < ApplicationSystemTestCase
     visit wall_path("vw-spray")
     find("[data-wall-map-target='listToggle']").click
     assert_text "Existing boulder"
+    assert_selector ".route-filters summary:focus"
     assert_no_text "Open circuit"
     click_button "Circuits", exact: true
+    assert_selector ".route-filters:not([open]) summary", text: "Sort & filter"
+    assert_no_field "Sort"
+    find(".route-filters summary").click
     assert_selector "select[data-wall-map-target='gradeFilter'] option[value='5.15d']"
     assert_no_selector "select[data-wall-map-target='gradeFilter'] option[value='V3']"
     assert_text "Open circuit"
@@ -81,12 +85,14 @@ class CircuitsTest < ApplicationSystemTestCase
     find(".route-card", text: "Open circuit").click
     assert_selector "[data-hold-key='H0001'].is-start"
     assert_no_selector ".hold-group.is-feet"
+    click_button "Close routes"
     find("[data-wall-map-target='listToggle']").click
+    assert_selector ".route-filters:not([open]) summary", text: "1 circuit of 2"
+    assert_no_text "Set circuit"
     assert_selector ".route-card[aria-pressed='true']", text: "Open circuit"
     find(".route-card", text: "Open circuit").click
     assert_no_selector "[data-hold-key='H0001'].is-start"
     assert_selector "[data-wall-map-target='selection']", text: "No hold selected.", visible: :all
-    find("[data-wall-map-target='listToggle']").click
     assert_selector ".route-card[aria-pressed='false']", text: "Open circuit"
   end
 end

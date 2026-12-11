@@ -115,6 +115,7 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   transition: transform .22s ease, visibility .22s;
 }
 .wall-drawer.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
+.wall-drawer-left.is-open { transition-property: transform; }
 .wall-drawer-left { left: 0; border-right-width: 1px; transform: translateX(-100%); }
 .wall-drawer-right { right: 0; border-left-width: 1px; transform: translateX(100%); }
 .wall-settings-drawer { z-index: 52; }
@@ -160,7 +161,14 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 .route-type-tabs { display: flex; min-width: 0; flex: 1; gap: 8px; }
 .route-type-tabs button { min-height: 44px; flex: 1; padding: 8px; border: 1px solid #3b3b41; border-radius: 8px; color: #a1a1aa; cursor: pointer; }
 .route-type-tabs button[aria-pressed="true"] { background: #e4e4e7; border-color: #e4e4e7; color: #111113; font-weight: 700; }
-.drawer-filters { display: grid; gap: 14px; padding: 20px 24px; border-bottom: 1px solid rgb(255 255 255 / .1); }
+.route-filters { border-bottom: 1px solid rgb(255 255 255 / .1); }
+.route-filters summary { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 4px 24px 0; color: #d4d4d8; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.route-filters summary:hover { color: #fff; }
+.route-filters summary::-webkit-details-marker { display: none; }
+.route-filters summary span { margin-left: auto; color: #a1a1aa; font-size: 12px; font-weight: 400; }
+.route-filters summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.route-filters[open] summary::after { transform: rotate(225deg); }
+.drawer-filters { display: grid; gap: 14px; padding: 4px 24px 20px; }
 .drawer-field { display: flex; min-width: 0; flex-direction: column; gap: 7px; color: #d4d4d8; font-size: 13px; font-weight: 600; }
 .drawer-field input,
 .drawer-field select {
@@ -315,7 +323,6 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
   }
   .wall-canvas.is-list-open.is-list-collapsed .wall-stage.is-zoomed { max-height: calc(var(--wall-viewport-height, 100svh) - 146px); }
   .drawer-header { padding: 20px; }
-  .drawer-filters,
   .drawer-form { padding: 18px 20px; }
   .drawer-form { padding-bottom: calc(18px + var(--mobile-keyboard-inset, 0px)); }
   .drawer-list-scroll { padding-bottom: var(--mobile-keyboard-inset, 0px); }
