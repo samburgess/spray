@@ -9,7 +9,6 @@ const { default: WallPolygons } = await import(`data:text/javascript;base64,${Bu
 function editor(points) {
   const controller = new WallPolygons()
   controller.active = true
-  controller.mode = "edit"
   controller.group = {}
   controller.holdId = "H0001"
   controller.widthValue = 100
@@ -17,6 +16,9 @@ function editor(points) {
   controller.points = points.map((point) => [...point])
   controller.originalPoints = points.map((point) => [...point])
   controller.vertexMenuTarget = { hidden: true, style: {} }
+  controller.addPolygonTarget = {}
+  controller.undoPointTarget = {}
+  controller.deletePolygonTarget = {}
   controller.saveTarget = { disabled: true }
   controller.statusTarget = {}
   controller.updatePolygon = () => {}
@@ -73,7 +75,7 @@ test("deleting a selected polygon removes it after a successful request", async 
   controller.urlTemplateValue = "/walls/vw-spray/holds/__hold__"
   controller.deletePolygonTarget = { disabled: false }
   let removed = false
-  controller.group = { remove() { removed = true } }
+  controller.group = { classList: { remove() {} }, remove() { removed = true } }
   controller.svgTarget = { querySelectorAll: () => [] }
   const previousWindow = globalThis.window
   const previousDocument = globalThis.document

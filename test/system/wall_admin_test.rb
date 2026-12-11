@@ -32,7 +32,8 @@ class WallAdminTest < ApplicationSystemTestCase
   end
 
   test "admin edits a hold polygon from wall settings" do
-    original = Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
+    holds = Wall.find("vw-spray").holds
+    original = holds.find { |hold| hold.id == "H0125" }.polygon
     visit wall_path("vw-spray")
     find(".wall-side-widget summary").click
     find("button[aria-label='Edit wall']").click
@@ -55,16 +56,36 @@ class WallAdminTest < ApplicationSystemTestCase
     assert_button "Save polygon", disabled: false
     click_button "Save polygon"
 
-    assert_no_selector ".is-polygon-editing"
+    assert_selector ".polygon-editor-status", text: "Saved H0125."
+    assert_selector ".is-polygon-editing"
     saved = Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
     assert_equal original[0][0] + 1, saved[0][0]
     assert_operator saved.last[0], :>, original.last[0]
 
-    find("button[aria-label='Edit wall']").click
-    click_button "Edit polygons"
     find("[data-hold-key='H0125']").send_keys(:enter)
     first(".vertex-handle").send_keys(:right)
-    click_button "Cancel"
+    assert_button "Add polygon", disabled: true
+    click_button "Discard changes"
     assert_equal saved, Wall.find("vw-spray").holds.find { |hold| hold.id == "H0125" }.polygon
+
+    find(".wall-stage").send_keys("0")
+    click_button "Add polygon"
+    assert_no_button "Delete polygon"
+    overlay = find(".wall-overlay")
+    overlay.click(x: 50, y: 50)
+    overlay.click(x: 80, y: 50)
+    overlay.click(x: 80, y: 80)
+    assert_selector ".new-polygon-dot", count: 3
+    click_button "Save polygon"
+    assert_selector ".polygon-editor-status", text: /Saved H\d+/
+    assert_no_selector ".new-polygon-draft"
+    updated_holds = Wall.find("vw-spray").holds
+    assert_equal holds.size + 1, updated_holds.size
+    new_hold_id = updated_holds.last.id
+    find("[data-hold-key='#{new_hold_id}']").send_keys(:enter)
+    assert_selector ".vertex-handle", count: 3
+
+    click_button "Done"
+    assert_no_selector ".is-polygon-editing"
   end
 end
