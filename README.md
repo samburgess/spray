@@ -29,7 +29,7 @@ Existing boulders remain visible after this update and default to set feet. Earl
 
 ## Wall administration
 
-Wall admins can rename their wall, edit hold polygons, and download the current hold JSON. On the wall page, open Wall tools, choose **Edit wall**, then **Edit polygons**. After an admin signs in once, grant access with `WALL_ID=vw-spray EMAIL=person@example.com bin/rails wall_admins:grant`. Use `wall_admins:revoke` with the same variables to remove access. Admin assignments and renamed wall settings live in the app database, so each installation manages its own.
+Wall admins can rename their wall, edit hold polygons, and download the current hold JSON. On the wall page, open Wall tools, choose **Edit wall**, then **Edit polygons**. Select an existing hold or choose **Add polygon** in the editor toolbar. After an admin signs in once, grant access with `WALL_ID=vw-spray EMAIL=person@example.com bin/rails wall_admins:grant`. Use `wall_admins:revoke` with the same variables to remove access. Admin assignments and renamed wall settings live in the app database, so each installation manages its own.
 
 For a deployed instance, the production SQLite database must be on persistent storage. The Fly configuration mounts a volume at /rails/storage; create a volume named data before the first deployment. Run a single app Machine when using this SQLite file, since Fly volumes are local to their Machine.
 

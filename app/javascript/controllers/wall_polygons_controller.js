@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 const SVG_NS = "http://www.w3.org/2000/svg"
+const EDITOR_PROMPT = "Select a hold to edit or choose Add polygon."
 
 export default class extends Controller {
-  static targets = ["svg", "toolbar", "status", "save", "deletePolygon", "vertexMenu", "addVertexButton", "deleteVertexButton"]
+  static targets = ["svg", "toolbar", "status", "addPolygon", "undoPoint", "save", "deletePolygon", "vertexMenu", "addVertexButton", "deleteVertexButton"]
   static values = { urlTemplate: String, createUrl: String, width: Number, height: Number }
 
   connect() {
@@ -38,33 +39,42 @@ export default class extends Controller {
     this.clearLongPress()
   }
 
-  start() { this.startMode("edit") }
-  add() { this.startMode("add") }
-
-  startMode(mode) {
+  start() {
     if (this.active) return
     this.active = true
-    this.mode = mode
-    this.points = []
     this.element.classList.add("is-polygon-editing")
     this.toolbarTarget.hidden = false
-    this.statusTarget.textContent = mode === "add" ? "Click the wall to place at least three vertices." : "Select a hold to edit its vertices."
-    this.saveTarget.disabled = true
-    if (this.deletePolygonTarget) {
-      this.deletePolygonTarget.hidden = mode !== "edit"
-      this.deletePolygonTarget.disabled = true
-    }
-    this.hideVertexMenu()
+    this.clearSelection()
+    this.statusTarget.textContent = EDITOR_PROMPT
     this.dispatch("started")
+    this.addPolygonTarget.focus()
+  }
+
+  add() {
+    if (!this.active || this.drawing || this.dirty || this.saving || this.drag) return
+    this.clearSelection()
+    this.drawing = true
+    this.updateToolbar()
+    this.statusTarget.textContent = "Click or tap the wall to place at least three vertices."
+  }
+
+  updateToolbar() {
+    this.addPolygonTarget.disabled = this.saving || this.drawing || this.dirty
+    this.undoPointTarget.hidden = !this.drawing
+    this.undoPointTarget.disabled = this.saving || this.points.length === 0
+    this.saveTarget.disabled = this.saving || (this.drawing ? this.points.length < 3 : !this.dirty)
+    this.deletePolygonTarget.hidden = !this.group
+    this.deletePolygonTarget.disabled = this.saving || !this.group
   }
 
   selectHold(event) {
-    if (!this.active || this.mode !== "edit" || event.target.closest(".vertex-handle")) return
+    if (!this.active || event.target.closest(".vertex-handle")) return
     event.preventDefault()
+    if (this.drawing || this.saving || this.drag) return
     const group = event.currentTarget
     if (this.group === group) return
     if (this.dirty) {
-      this.statusTarget.textContent = "Save or cancel changes to the current hold first."
+      this.statusTarget.textContent = "Save or discard changes to the current hold first."
       return
     }
     this.group?.classList.remove("is-polygon-selected")
@@ -75,8 +85,7 @@ export default class extends Controller {
     this.points = this.readPoints(group)
     this.originalPoints = this.points.map((point) => [...point])
     this.dirty = false
-    this.saveTarget.disabled = true
-    if (this.deletePolygonTarget) this.deletePolygonTarget.disabled = false
+    this.updateToolbar()
     this.statusTarget.textContent = `Hold ${this.holdId}: drag vertices; double-click or long-press to add or delete one.`
     this.renderHandles()
   }
@@ -115,7 +124,7 @@ export default class extends Controller {
   }
 
   addPoint(event) {
-    if (!this.active || this.mode !== "add" || this.saving || this.drag) return
+    if (!this.active || !this.drawing || this.saving || this.drag) return
     if (event.target.closest(".vertex-handle, .vertex-dot")) return
     const [x, y] = this.imagePoint(event)
     this.points.push([Math.round(Math.max(0, Math.min(this.widthValue, x))), Math.round(Math.max(0, Math.min(this.heightValue, y)))])
@@ -123,7 +132,7 @@ export default class extends Controller {
   }
 
   undoPoint() {
-    if (!this.active || this.saving || this.mode !== "add") return
+    if (!this.active || this.saving || !this.drawing) return
     this.points.pop()
     this.renderDraft()
   }
@@ -144,7 +153,7 @@ export default class extends Controller {
         this.svgTarget.append(dot)
       })
     }
-    this.saveTarget.disabled = this.points.length < 3
+    this.updateToolbar()
     this.statusTarget.textContent = `${this.points.length} vertices. ${this.points.length < 3 ? "Add at least three." : "Save this polygon or add more points."}`
   }
 
@@ -163,7 +172,7 @@ export default class extends Controller {
     event.preventDefault()
     event.stopPropagation()
     this.hideVertexMenu()
-    if (this.mode === "edit") this.beginLongPress(event)
+    this.beginLongPress(event)
     const index = Number(event.currentTarget.dataset.index)
     const [x, y] = this.imagePoint(event)
     const [vertexX, vertexY] = this.points[index]
@@ -190,7 +199,7 @@ export default class extends Controller {
   }
 
   pressOnSvg(event) {
-    if (!this.active || this.mode !== "edit" || !this.group || this.saving || event.pointerType !== "touch" || event.target.closest(".vertex-handle")) return
+    if (!this.active || !this.group || this.saving || event.pointerType !== "touch" || event.target.closest(".vertex-handle")) return
     if (!event.isPrimary) { this.clearLongPress(); return }
     this.hideVertexMenu()
     this.beginLongPress(event)
@@ -216,7 +225,7 @@ export default class extends Controller {
   }
 
   doubleClick(event) {
-    if (!this.active || this.mode !== "edit" || !this.group || this.saving || event.target.closest(".vertex-menu")) return
+    if (!this.active || !this.group || this.saving || event.target.closest(".vertex-menu")) return
     event.preventDefault()
     this.showVertexAction(event.target, event.clientX, event.clientY)
   }
@@ -226,7 +235,7 @@ export default class extends Controller {
   }
 
   showVertexAction(target, clientX, clientY) {
-    if (!this.active || this.mode !== "edit" || !this.group || this.saving) return
+    if (!this.active || !this.group || this.saving) return
     const handle = target.closest(".vertex-handle")
     const index = handle ? Number(handle.dataset.index) : null
     if (index !== null && this.points.length <= 3) {
@@ -275,9 +284,7 @@ export default class extends Controller {
     this.hideVertexMenu()
     this.updatePolygon()
     this.renderHandles()
-    this.dirty = JSON.stringify(this.points) !== JSON.stringify(this.originalPoints)
-    this.saveTarget.disabled = !this.dirty
-    this.statusTarget.textContent = `Unsaved changes to hold ${this.holdId}.`
+    this.updateEditedStatus()
   }
 
   keydownHandle(event) {
@@ -305,8 +312,12 @@ export default class extends Controller {
       node.setAttribute("cx", this.points[index][0])
       node.setAttribute("cy", this.points[index][1])
     }
+    this.updateEditedStatus()
+  }
+
+  updateEditedStatus() {
     this.dirty = JSON.stringify(this.points) !== JSON.stringify(this.originalPoints)
-    this.saveTarget.disabled = !this.dirty
+    this.updateToolbar()
     this.statusTarget.textContent = this.dirty ? `Unsaved changes to hold ${this.holdId}.` : `Hold ${this.holdId}: no changes.`
   }
 
@@ -318,14 +329,14 @@ export default class extends Controller {
   }
 
   async save() {
-    if (!this.active || this.saving || this.drag || (this.mode === "edit" ? !this.dirty : this.points.length < 3)) return
+    if (!this.active || this.saving || this.drag || (this.drawing ? this.points.length < 3 : !this.dirty)) return
     this.hideVertexMenu()
     this.saving = true
-    this.saveTarget.disabled = true
-    this.statusTarget.textContent = this.mode === "edit" ? `Saving hold ${this.holdId}…` : "Saving polygon…"
+    this.updateToolbar()
+    this.statusTarget.textContent = this.drawing ? "Saving polygon…" : `Saving hold ${this.holdId}…`
     try {
-      const response = await fetch(this.mode === "edit" ? this.urlTemplateValue.replace("__hold__", this.holdId) : this.createUrlValue, {
-        method: this.mode === "edit" ? "PATCH" : "POST",
+      const response = await fetch(this.drawing ? this.createUrlValue : this.urlTemplateValue.replace("__hold__", this.holdId), {
+        method: this.drawing ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content || "" },
         body: JSON.stringify({ polygon: this.points })
       })
@@ -334,32 +345,24 @@ export default class extends Controller {
         throw new Error(result?.errors?.join(" ") || "Could not save the polygon.")
       }
       const saved = await response.json()
-      if (this.mode === "add") this.appendHold(saved)
-      this.group?.classList.remove("is-polygon-selected")
-      this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
-      this.group = null
-      this.holdId = null
-      this.points = []
-      this.dirty = false
-      if (this.deletePolygonTarget) this.deletePolygonTarget.disabled = true
-      if (this.mode === "add") this.renderDraft()
-      this.statusTarget.textContent = `Saved ${saved.id}. ${this.mode === "add" ? "Add another polygon" : "Select another hold"} or click Done.`
+      if (this.drawing) this.appendHold(saved)
+      this.clearSelection()
+      this.statusTarget.textContent = `Saved ${saved.id}. ${EDITOR_PROMPT}`
     } catch (error) {
       this.statusTarget.textContent = error.message
-      this.saveTarget.disabled = false
     } finally {
       this.saving = false
+      this.updateToolbar()
     }
   }
 
   async deletePolygon() {
-    if (!this.active || this.mode !== "edit" || !this.group || this.saving || this.drag) return
+    if (!this.active || !this.group || this.saving || this.drag) return
     if (!window.confirm(`Delete hold ${this.holdId} and its polygon?`)) return
 
     this.hideVertexMenu()
     this.saving = true
-    this.deletePolygonTarget.disabled = true
-    this.saveTarget.disabled = true
+    this.updateToolbar()
     this.statusTarget.textContent = `Deleting hold ${this.holdId}…`
     try {
       const response = await fetch(this.urlTemplateValue.replace("__hold__", this.holdId), {
@@ -369,39 +372,42 @@ export default class extends Controller {
       if (!response.ok) throw new Error("Could not delete the polygon.")
       const deletedId = this.holdId
       this.group.remove()
-      this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
-      this.group = null
-      this.holdId = null
-      this.points = []
-      this.dirty = false
-      this.statusTarget.textContent = `Deleted ${deletedId}. Select another hold or click Done.`
+      this.clearSelection()
+      this.statusTarget.textContent = `Deleted ${deletedId}. ${EDITOR_PROMPT}`
     } catch (error) {
       this.statusTarget.textContent = error.message
-      this.deletePolygonTarget.disabled = false
-      this.saveTarget.disabled = !this.dirty
     } finally {
       this.saving = false
+      this.updateToolbar()
     }
   }
 
   cancel() {
     if (!this.active || this.saving) return
-    this.clearLongPress()
-    this.hideVertexMenu()
     if (this.group && this.dirty) {
-      this.points = this.originalPoints.map((point) => [...point])
+      this.points = this.originalPoints
       this.updatePolygon()
     }
+    this.clearSelection()
+    this.statusTarget.textContent = EDITOR_PROMPT
+  }
+
+  clearSelection() {
+    this.clearLongPress()
+    this.hideVertexMenu()
+    this.drag = null
+    this.suppressClickUntil = null
     this.group?.classList.remove("is-polygon-selected")
-    this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
+    this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot, .new-polygon-draft, .new-polygon-dot").forEach((node) => node.remove())
     this.group = null
     this.holdId = null
-    if (this.deletePolygonTarget) this.deletePolygonTarget.disabled = true
+    this.handles = []
+    this.dots = []
     this.points = []
+    this.originalPoints = null
     this.dirty = false
-    if (this.mode === "add") this.renderDraft()
-    this.saveTarget.disabled = true
-    this.statusTarget.textContent = this.mode === "add" ? "Click the wall to place vertices." : "Select a hold to edit its vertices."
+    this.drawing = false
+    this.updateToolbar()
   }
 
   appendHold({ id, polygon }) {
@@ -432,21 +438,8 @@ export default class extends Controller {
   done() {
     if (!this.active || this.saving) return
     this.cancel()
-    this.finish()
-  }
-
-  finish() {
-    this.clearLongPress()
-    this.hideVertexMenu()
     this.active = false
-    this.mode = null
-    this.drag = null
     this.element.classList.remove("is-polygon-editing")
-    this.group?.classList.remove("is-polygon-selected")
-    this.svgTarget.querySelectorAll(".vertex-handle, .vertex-dot").forEach((node) => node.remove())
-    this.group = null
-    this.holdId = null
-    this.dirty = false
     this.toolbarTarget.hidden = true
   }
 }

@@ -360,8 +360,9 @@ button.is-saving::before, form[aria-busy="true"] button[type="submit"]:not(.is-s
 .vertex-menu[hidden], .vertex-menu button[hidden] { display: none; }
 .vertex-menu button { min-height: 40px; padding: 8px 14px; border-radius: 6px; color: white; font-size: 14px; }
 .vertex-menu button:hover, .vertex-menu button:focus-visible { background: rgb(255 255 255 / .15); }
-.polygon-editor-toolbar { position: fixed; right: 18px; bottom: 18px; z-index: 35; display: flex; max-width: min(800px, calc(100vw - 36px)); align-items: center; gap: 10px; padding: 12px; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; background: #17171b; box-shadow: 0 12px 35px rgb(0 0 0 / .4); }
+.polygon-editor-toolbar { position: fixed; right: 18px; bottom: 18px; z-index: 35; display: flex; max-width: min(800px, calc(100vw - 36px)); flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgb(255 255 255 / .2); border-radius: 12px; background: #17171b; box-shadow: 0 12px 35px rgb(0 0 0 / .4); }
 .polygon-editor-toolbar[hidden] { display: none; }
-.polygon-editor-status { min-width: 0; flex: 1; color: #e4e4e7; font-size: 13px; }
+.polygon-editor-toolbar .drawer-secondary-button:disabled { opacity: .4; cursor: not-allowed; }
+.polygon-editor-status { flex-basis: 100%; color: #e4e4e7; font-size: 13px; }
 .is-polygon-editing .wall-side-widget .outlines-toggle { display: none; }
-@media (max-width: 640px) { .polygon-editor-toolbar { right: 10px; bottom: 10px; left: 10px; flex-wrap: wrap; } .polygon-editor-status { flex-basis: 100%; } }
+@media (max-width: 640px) { .polygon-editor-toolbar { right: 10px; bottom: 10px; left: 10px; } }
