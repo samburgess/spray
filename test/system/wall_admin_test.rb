@@ -71,10 +71,11 @@ class WallAdminTest < ApplicationSystemTestCase
     find(".wall-stage").send_keys("0")
     click_button "Add polygon"
     assert_no_button "Delete polygon"
-    overlay = find(".wall-overlay")
-    overlay.click(x: 50, y: 50)
-    overlay.click(x: 80, y: 50)
-    overlay.click(x: 80, y: 80)
+    bounds = find(".wall-overlay").evaluate_script("this.getBoundingClientRect().toJSON()")
+    actions = page.driver.browser.action
+    actions.move_to_location(bounds.fetch("left").round + 50, bounds.fetch("top").round + 50).click
+    actions.move_by(30, 0).click
+    actions.move_by(0, 30).click.perform
     assert_selector ".new-polygon-dot", count: 3
     click_button "Save polygon"
     assert_selector ".polygon-editor-status", text: /Saved H\d+/
