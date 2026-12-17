@@ -9,7 +9,7 @@ function loadWallPreviews() {
 
   function insertPhotos() {
     for (const preview of previews) {
-      if (preview.isConnected && !preview.parentElement.querySelector(":scope > img")) {
+      if (preview.isConnected && !preview.parentElement.querySelector(":scope > picture, :scope > img")) {
         preview.after(preview.content.cloneNode(true))
       }
     }

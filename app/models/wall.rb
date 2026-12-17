@@ -63,6 +63,14 @@ class Wall
     "0 0 #{image_width} #{image_height}"
   end
 
+  def optimized_image_srcset
+    base = image_url.sub(/\.[^.]+\z/, "")
+    variants = [ 1600, image_width ].map { |width| [ "#{base}-#{width}.webp", width ] }.uniq
+    return unless variants.all? { |url, _| Rails.root.join("public", url.delete_prefix("/")).file? }
+
+    variants.map { |url, width| "#{url} #{width}w" }.join(", ")
+  end
+
   def admins
     WallAdmin.includes(:user).where(wall_id: id).order(:id)
   end
