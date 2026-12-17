@@ -13,6 +13,7 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Your walls", count: 0
     assert_select "p", text: /Choose a wall/, count: 0
     assert_select "h2", "VW Spray"
+    assert_select "template[data-wall-preview] picture source[type='image/webp'][srcset*='IMG_3277-1600.webp']", count: 1
     assert_select "article" do |cards|
       cards.each do |card|
         assert_select card, "template[data-wall-preview] img[src][data-turbo-temporary]", count: 1
@@ -29,6 +30,8 @@ class WallsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "svg[viewBox='0 0 4032 3024']"
+    assert_select "picture source[type='image/webp'][srcset*='IMG_3277-1600.webp']"
+    assert_select "img[fetchpriority='high']"
     assert_select "polygon", count: 522
     assert_select "main h1", count: 0
     assert_select "button[aria-controls='boulders-drawer']"
