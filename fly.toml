@@ -1,4 +1,4 @@
-app = "spray-wall-parser-samburgess"
+app = "spraywall"
 primary_region = "sjc"
 
 [build]
